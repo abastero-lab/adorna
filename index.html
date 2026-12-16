@@ -228,6 +228,9 @@ fieldset.names{border:1px solid var(--line);border-radius:8px;margin:8px 0;paddi
 /* v5.3 pantallas estreitas: estas regras van ao final para gañar ás de arriba */
 @media(max-width:1000px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.topbar{grid-template-columns:1fr}.topbar .tools{justify-content:flex-start;flex-wrap:wrap}.kpis{grid-template-columns:1fr 1fr}}
+.mtoggle{display:none}
+@media(max-width:760px){#pList{order:-1}.mtoggle{display:inline-block;margin-left:auto}#pInsp .title{display:flex;align-items:center;gap:8px}
+ #pInsp:not(.mopen) .pin>*:not(.title):not(#inspBody){display:none}#pInsp:not(.mopen) #inspBody .opmeta{display:none}}
 </style></head>
 <body>
 <header><div class="topbar">
@@ -239,7 +242,7 @@ fieldset.names{border:1px solid var(--line);border-radius:8px;margin:8px 0;paddi
 <main class="wrap">
 <section class="stage" id="stage">
  <article class="panel insp" id="pInsp"><button type="button" class="railbtn" onclick="setMode('normal')" title="Abrir a operación seleccionada">Operación seleccionada</button><div class="pin">
-  <div class="title"><h2>Operación seleccionada</h2></div>
+  <div class="title"><h2>Operación seleccionada</h2><button type="button" class="mtoggle" id="mToggle" aria-expanded="false" aria-controls="pInsp" onclick="toggleInsp()">Abrir ▾</button></div>
   <div id="inspBody"></div>
   <div class="two" id="selRow"><label>Posto<select id="assign"></select></label><label id="personLab">Persoa<select id="assignP"></select></label></div><p id="planNote" class="why" hidden></p><p id="inspStatus" class="okst" role="status"></p><div id="effect"></div>
   <div class="row3"><button type="button" onclick="openBal()" class="primary">Equilibrar fase</button><button type="button" id="editBtn" onclick="edit(false)">Editar</button><button type="button" id="delBtn2" class="danger" onclick="deleteOp()">Eliminar</button></div>
@@ -1170,6 +1173,9 @@ $('appVer').textContent=APP.version;if(APP.guide){$('appGuide').innerHTML=' · <
 if(fromStore){$('openNoteText').textContent='Abriuse o último caso gardado neste navegador: «'+state.caseName+'».';$('openNote').hidden=false}
 openTab('start');window.scrollTo(0,0);
 draw();
+
+function toggleInsp(open){const pn=$('pInsp'),o=open??!pn.classList.contains('mopen');pn.classList.toggle('mopen',o);$('mToggle').setAttribute('aria-expanded',o);$('mToggle').textContent=o?'Pechar ▴':'Abrir ▾'}
+$('list').addEventListener('click',e=>{if(!e.target.closest('.op')||!matchMedia('(max-width:760px)').matches)return;toggleInsp(true);setTimeout(()=>$('pInsp').scrollIntoView({behavior:'smooth',block:'start'}),50)});
 </script>
 </body>
 </html>
