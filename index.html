@@ -218,12 +218,16 @@ fieldset.names{border:1px solid var(--line);border-radius:8px;margin:8px 0;paddi
 .comp4 th small{color:inherit;opacity:.85;font-weight:600}
 #selRow[hidden],#planNote[hidden],#moveWhy:empty,#effect:empty{display:none}
 .topbar{grid-template-columns:minmax(0,1fr) auto}.kpis{grid-column:1/-1;grid-row:2}
-.stage{height:max(440px,calc(100vh - 530px))}
+@media(min-width:1101px){.stage{height:max(440px,calc(100vh - 530px))}}
 #pInsp>.pin{overflow-y:auto;overflow-x:hidden;padding-right:2px}
 .opmeta{font-size:13px;color:var(--muted);margin:4px 0 2px;line-height:1.35}.opmeta b{color:var(--text);font-weight:600}
 .row3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;margin-top:8px}
 .eff{font-size:12.5px}.eff div{display:grid;grid-template-columns:auto 1fr;gap:6px}.eff div span:last-child{text-align:right;white-space:nowrap}
 @media(max-width:1600px){.two{grid-template-columns:1fr}.row3{grid-template-columns:1fr 1fr}.row3 .primary{grid-column:1/-1}}
+
+/* v5.3 pantallas estreitas: estas regras van ao final para gañar ás de arriba */
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.topbar{grid-template-columns:1fr}.topbar .tools{justify-content:flex-start;flex-wrap:wrap}.kpis{grid-template-columns:1fr 1fr}}
 </style></head>
 <body>
 <header><div class="topbar">
