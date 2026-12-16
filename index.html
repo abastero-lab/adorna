@@ -131,6 +131,7 @@ dialog::backdrop{background:#0f2a3666}
 #editor button,.addPhase{min-height:44px}
 #editor [aria-invalid=true]{outline:2px solid var(--warn)}
 #err:not(:empty){margin:6px 16px}
+.ocount{font-weight:600}.ohint{color:var(--muted);font-size:12px}#pdfFill textarea.obsbox{resize:vertical;min-height:2.6em}#pdfFill textarea.falta{border:2px solid var(--act);background:var(--act-bg)}.fillline{display:block;border-bottom:1px dotted #6B7280;height:1.2em}
 #printArea{display:none}
 #pdfDlg{width:min(680px,94vw)}#pdfDlg form{max-height:88vh;overflow:auto}#pdfFill{display:grid;gap:10px;margin-top:8px}#pdfFill fieldset{gap:6px}#pdfFill label{display:grid;gap:2px;font-size:13.5px}#pdfFill textarea,#pdfFill input{width:100%;font:inherit;font-size:14px}#pdfFill .oprow{display:grid;grid-template-columns:minmax(120px,1.2fr) minmax(70px,.6fr) minmax(120px,1.4fr);gap:6px;align-items:end}#pdfFill .oprow span{font-size:13px;align-self:center}#pdfDlg summary{cursor:pointer;padding:4px 0}#pdfDlg form{padding:16px 18px;display:grid;gap:10px}#pdfDlg h2{margin:0}#pdfDlg fieldset{border:1px solid var(--line);border-radius:8px;display:grid;gap:6px;padding:8px 12px}
 #pdfDlg .pdfmeta{display:grid;grid-template-columns:1fr 1fr;gap:10px}#pdfDlg .pdfmeta input{width:100%}#pdfDlg .actions{display:flex;justify-content:flex-end;gap:8px}
@@ -306,7 +307,7 @@ fieldset.names{border:1px solid var(--line);border-radius:8px;margin:8px 0;paddi
 <details id="pdfMore" open><summary><b>Completar antes de imprimir</b> (opcional: o que deixedes baleiro sae en branco para cubrir á man)</summary><div id="pdfFill"></div></details>
 <div class="fields pdfmeta"><label>Equipo<input id="pdfTeam" autocomplete="off"></label><label>Data<input id="pdfDate" type="date"></label></div>
 <p id="pdfErr" role="alert" class="notice"></p>
-<div class="actions"><button type="button" onclick="$('pdfDlg').close()">Cancelar</button><button type="button" class="primary" onclick="makePdf()">Xerar PDF</button></div>
+<p id="pdfMiss" class="notice" role="status" hidden></p><div class="actions"><button type="button" onclick="$('pdfDlg').close()">Cancelar</button><button type="button" class="primary" onclick="makePdf()">Xerar PDF</button></div>
 <p class="info"><small>Ábrese a xanela de impresión: en «Destino» escolle «Gardar como PDF».</small></p></form></dialog>
 <dialog id="editor" aria-labelledby="editTitle"><form id="form" novalidate><h2 id="editTitle"></h2><div id="editFields"></div><p id="err" role="alert" class="notice"></p><div class="actions"><button type="button" id="delBtn" class="danger" onclick="deleteOp()">Eliminar operación</button><span class="tools"><button type="button" onclick="editor.close()">Cancelar</button><button class="action">Gardar operación</button></span></div></form></dialog>
 <script>
@@ -1059,8 +1060,8 @@ function printResume(){$('printArea').innerHTML='<h2>'+esc(state.caseName)+' · 
 /* ---------- Entregables en PDF (impresión do navegador, sen bibliotecas) ---------- */
 function pdfFill(){const s=state,d=s.deliv||{},pick=[...document.querySelectorAll('.pdfE')].filter(x=>x.checked).map(x=>x.value),out=[];
  const f=([k,label,,rows])=>'<label>'+label+(rows?'<textarea rows="'+rows+'" data-dv="'+k+'">'+esc(d[k]||'')+'</textarea>':'<input data-dv="'+k+'" value="'+esc(d[k]||'')+'"'+(k==='reserve'?' type="number" min="0" inputmode="numeric"':'')+'>')+'</label>';
- if(pick.includes('31'))out.push('<fieldset><legend>E3.1 Lista de fases</legend>'+f(DELIV[0])+'<div class="oprow"><b>Operación</b><b>Puntada</b><b>Esquema</b><b>Observacións e control</b></div>'
-  +s.ops.map((o,i)=>'<div class="oprow"><span>'+(i+1)+' · '+esc(o.name)+'</span><input aria-label="Puntada op. '+(i+1)+'" data-op="'+i+'" data-k="stitch" value="'+esc(o.stitch||'')+'"><span class="esq">en branco · á man</span><input aria-label="Observacións op. '+(i+1)+'" data-op="'+i+'" data-k="notes" value="'+esc(o.notes||'')+'"></div>').join('')
+ if(pick.includes('31'))out.push('<fieldset><legend>E3.1 Lista de fases</legend>'+f(DELIV[0])+'<p class="hint">Na lista de operacións vai só a operación básica. Aquí escribides os detalles: medidas, lados e coidados. Ex.: «a 0,7 cm do canto, só por dous lados». As caixas en rosa están baleiras.</p><div class="oprow"><b>Operación</b><b>Puntada</b><b>Esquema</b><b>Observacións</b></div>'
+  +s.ops.map((o,i)=>'<div class="oprow"><span>'+(i+1)+' · '+esc(o.name)+'</span><input aria-label="Puntada op. '+(i+1)+'" data-op="'+i+'" data-k="stitch" value="'+esc(o.stitch||'')+'"><span class="esq">en branco · á man</span><textarea rows="2" class="obsbox" aria-label="Observacións op. '+(i+1)+'" placeholder="Ex.: a 0,7 cm do canto, só por dous lados" data-op="'+i+'" data-k="notes">'+esc(o.notes||'')+'</textarea></div>').join('')
   +DELIV.slice(1,4).map(f).join('')+'</fieldset>');
  if(pick.includes('33')){const c=calc(s),over=c.target&&c.max!=null&&c.max>c.target?c.loads.map((n,i)=>n>c.target?'P'+(i+1)+' ('+fmt(n)+' min)':'').filter(Boolean):[];
   out.push('<fieldset><legend>E3.3 Reparto de postos</legend>'+(over.length?'<p class="notice">Ollo: '+over.join(', ')+' pasa'+(over.length>1?'n':'')+' do ritmo de '+fmt(c.target)+' min. Se queredes equilibrar antes de imprimir, pechade esta xanela e movede operacións con «Cambiar de posto»; o PDF sae co reparto que haxa nese momento. <button type="button" onclick="$(\'pdfDlg\').close()">Volver á mesa para equilibrar</button></p>':'<p class="info">Todos os postos están dentro do ritmo.</p>')+f(DELIV[4])+'</fieldset>')}
@@ -1072,10 +1073,12 @@ function readFill(){const s=state;s.deliv??={};
  $('pdfFill').querySelectorAll('[data-op]').forEach(e=>{const o=s.ops[+e.dataset.op];if(o)o[e.dataset.k]=e.value.trim()});
  $('pdfFill').querySelectorAll('[data-reg]').forEach(e=>{const p=s.posts[+e.dataset.reg];if(p)p.reg=e.value.trim()})}
 function openPdf(){const d=$('pdfDlg');$('pdfErr').textContent='';if(!$('pdfDate').value){const n=new Date();$('pdfDate').value=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')}
- $('pdfTeam').value=state.team||'';pdfFill();d.showModal()}
+ $('pdfTeam').value=state.team||'';pdfFill();missUpd();d.showModal()}
+function missUpd(){const b=[...$('pdfFill').querySelectorAll('textarea[data-k=notes]')];let n=0;b.forEach(e=>{const f=!e.value.trim();e.classList.toggle('falta',f);if(f)n++});const m=$('pdfMiss');m.hidden=!n;m.textContent=n?'Faltan observacións en '+n+(n>1?' operacións':' operación')+' (caixas en rosa). Podedes xerar o PDF igual: no papel saen cunha liña para completar á man.':''}
+$('pdfFill').addEventListener('input',e=>{if(e.target.dataset?.k==='notes')missUpd()});
 document.addEventListener('change',e=>{if(e.target.id==='pdfAll')document.querySelectorAll('.pdfE').forEach(x=>x.checked=e.target.checked);
  else if(e.target.classList?.contains('pdfE'))$('pdfAll').checked=[...document.querySelectorAll('.pdfE')].every(x=>x.checked);
- if(e.target.id==='pdfAll'||e.target.classList?.contains('pdfE')){readFill();pdfFill()}});
+ if(e.target.id==='pdfAll'||e.target.classList?.contains('pdfE')){readFill();pdfFill();missUpd()}});
 function makePdf(){const pick=[...document.querySelectorAll('.pdfE')].filter(x=>x.checked).map(x=>x.value);
  if($('pdfFill').querySelector('[data-dv=reserve]:invalid')){$('pdfErr').textContent='A reserva debe ser un número enteiro igual ou maior ca cero.';return} if(!pick.length){$('pdfErr').textContent='Marca polo menos un entregable.';return}
  const team=$('pdfTeam').value.trim(),dv=$('pdfDate').value,date=dv?dv.split('-').reverse().join('/'):'';state.team=team;readFill();draw();
@@ -1088,8 +1091,8 @@ function deliverables(s,c,pick,team,date){const v=x=>x==null?'':fmt(x),blank=n=>
  if(pick.includes('31'))out.push(head('3.1','LISTA DE FASES')+'<div class="meta"><span>'+adorno+'</span></div>'
   +'<h3>Pezas</h3><p class="hint">Nome, cantidade e medidas de corte; indica a marxe incluída.</p>'+(D.pieces?txt('pieces',0):'<p>'+([...new Set(s.ops.map(o=>o.part).filter(Boolean))].map(esc).join(' · ')||'')+'</p>'+blank(2))
   +'<h3>Lista de fases</h3><p class="hint">Unha liña por operación, na orde en que se fai. Tempo por unidade en minutos.</p>'
-  +'<table><thead><tr><th>Nº</th><th>Peza</th><th>Descrición da operación</th><th>Esquema</th><th>Punt.</th><th>Máq.</th><th>Observacións e control</th><th>Tempo min/ud.</th></tr></thead><tbody>'
-  +s.ops.map((o,i)=>'<tr><td class="n">'+(i+1)+'</td><td>'+esc(o.part)+'</td><td>'+esc(o.name)+(o.type!=='Operación'?' <small>('+o.type.toLowerCase()+')</small>':'')+'</td><td style="width:60px"></td><td style="width:48px">'+esc(o.stitch||'')+'</td><td>'+esc(o.tool)+'</td><td style="width:22%">'+esc(o.notes||'')+'</td><td class="r">'+v(o.time)+'</td></tr>').join('')
+  +'<table><thead><tr><th>Nº</th><th>Peza</th><th>Descrición da operación</th><th>Esquema</th><th>Punt.</th><th>Máq.</th><th>Observacións</th><th>Tempo min/ud.</th></tr></thead><tbody>'
+  +s.ops.map((o,i)=>'<tr><td class="n">'+(i+1)+'</td><td>'+esc(o.part)+'</td><td>'+esc(o.name)+(o.type!=='Operación'?' <small>('+o.type.toLowerCase()+')</small>':'')+'</td><td style="width:60px"></td><td style="width:48px">'+esc(o.stitch||'')+'</td><td>'+esc(o.tool)+'</td><td style="width:26%;white-space:pre-wrap">'+(o.notes?esc(o.notes):'<span class="fillline"></span>')+'</td><td class="r">'+v(o.time)+'</td></tr>').join('')
   +'</tbody></table><div class="box"><b>Comprobación do prototipo</b><br>Tempo de referencia por unidade: <span class="w">'+(s.ops.some(o=>o.time==null)?'________':fmt(s.ops.reduce((a,o)=>a+o.time,0)))+' min</span><br>Problemas detectados e cambios antes da produción:'+txt('problems',2)
   +'Capacidade prevista: '+inl('capacity','__________')+' unidades. Xustificación segundo tempos, postos, máquinas e horas dispoñibles:'+txt('capWhy',2)+'</div>');
  if(pick.includes('32')){const cnt=TYPES.map(t=>s.ops.filter(o=>o.type===t).length);
@@ -1132,11 +1135,11 @@ function resetCase(){const btn=$('resetBtn');if(!resetArmed){btn.textContent='Pr
 function edit(add){newOp=add;if(!add&&!state.ops[sel-1])return;const last=state.ops[state.ops.length-1];
  const o=add?{name:'',time:null,source:'Estimación',tool:'Man',type:'Operación',pred:state.ops.length?[state.ops.length]:[],part:''}:state.ops[sel-1];
  $('editTitle').textContent=add?'Nova operación':'Editar a operación '+sel;$('delBtn').hidden=add;
- $('editFields').innerHTML='<div class="fields"><label>Operación<input required id="oname" autofocus value="'+esc(o.name)+'"></label><label>Tempo (min)<input type="text" inputmode="decimal" placeholder="Ex. 1,5" id="otime" value="'+(o.time==null?'':String(o.time).replace('.',','))+'"></label><label>Orixe<select id="osource">'+options(SOURCES,o.source)+'</select></label><label>Máquina / útil<select id="otool">'+options(TOOLS,o.tool)+'</select></label><label>Tipo ASME<select id="otype">'+options(TYPES,o.type)+'</select></label><label>Precedentes (números con coma)<input id="opred" inputmode="numeric" value="'+o.pred.join(', ')+'"></label><label>Entrada de peza<input id="opart" value="'+esc(o.part)+'"></label></div>';
+ $('editFields').innerHTML='<div class="fields"><label>Operación<input required id="oname" maxlength="40" aria-describedby="ohint" autofocus value="'+esc(o.name)+'"><small id="ohint" class="ohint"><span id="ocount" class="ocount">'+o.name.length+'/40</span> · Só a operación básica. As medidas (ex.: a 0,7 cm do canto) escríbense en Observacións ao xerar o PDF.</small></label><label>Tempo (min)<input type="text" inputmode="decimal" placeholder="Ex. 1,5" id="otime" value="'+(o.time==null?'':String(o.time).replace('.',','))+'"></label><label>Orixe<select id="osource">'+options(SOURCES,o.source)+'</select></label><label>Máquina / útil<select id="otool">'+options(TOOLS,o.tool)+'</select></label><label>Tipo ASME<select id="otype">'+options(TYPES,o.type)+'</select></label><label>Precedentes (números con coma)<input id="opred" inputmode="numeric" value="'+o.pred.join(', ')+'"></label><label>Entrada de peza<input id="opart" value="'+esc(o.part)+'"></label></div>';
  $('err').textContent='';fitEditor();$('editor').showModal();$('oname').focus()}
 function fitEditor(){const view=window.visualViewport;$('editor').style.setProperty('--keyboardTop',(view?.offsetTop??0)+'px');$('editor').style.setProperty('--keyboardHeight',(view?.height??innerHeight)+'px')}
 window.visualViewport?.addEventListener('resize',fitEditor);window.visualViewport?.addEventListener('scroll',fitEditor);
-$('form').oninput=e=>{e.target.removeAttribute('aria-invalid');$('err').textContent=''};
+$('form').oninput=e=>{e.target.removeAttribute('aria-invalid');$('err').textContent='';if(e.target.id==='oname')$('ocount').textContent=e.target.value.length+'/40'};
 $('form').onsubmit=e=>{e.preventDefault();const ops=state.ops,id=newOp?ops.length+1:sel;
  const pred=$('opred').value.trim()?Array.from(new Set($('opred').value.split(/[,;\s]+/).filter(Boolean).map(v=>Number(v.trim())))):[];
  function fail(m,fid='opred'){const field=$(fid);field.setAttribute('aria-invalid','true');field.setAttribute('aria-describedby','err');$('err').textContent=m;field.focus();field.scrollIntoView({block:'nearest'})}
