@@ -347,7 +347,7 @@ const names=['Dobrar tiras','Coser tiras','Virar e asentar tiras','Colocar tiras
 
 function initial(){
  const s={v:2,caseName:'Funda triangular',
-  ops:names.map((name,i)=>({name,time:times[i],tool:tools[i],type:i===9?'Combinada':'Operación',source:'Estimación',pred:i?[i]:[],part:i===0?'Tiras':i===3?'Triángulo A':i===4?'Triángulo B':'',post:base[i]})),
+  ops:names.map((name,i)=>({name,time:times[i],tool:tools[i],type:i===9?'Combinada':'Operación',source:'Estimación',pred:i===3?[3]:i===4?[4]:[],part:i===0?'Tiras':i===3?'Triángulo A':i===4?'Triángulo B':'',post:base[i]})),
   posts:['Plana 1','Ferro','Plana 2','Mesa'].map((machine,i)=>({machine,kind:['Plana','Ferro','Plana','Mesa'][i],person:i+1,x:[22,74,74,22][i],y:[25,25,75,75][i],scissors:[2,3].includes(i)})),
   qty:20,minutes:120,count:4,speed:60,rate:null,rateMode:'anual',annual:ANNUAL_DEFAULT,hours:HOURS_DEFAULT,wait:0,measures:{},base:null};
  s.base=snapshot(s,'Reparto da teoría 3.3');
@@ -961,6 +961,7 @@ function diagramSVG(s,selected){const ops=s.ops;if(!ops.length)return '<p class=
  const cols=[],opCol=[];
  ops.forEach((o,i)=>{const preds=o.pred.map(n=>n-1).filter(p=>p>=0&&p<i);let c=null;
   if(!o.part){const cand=preds.filter(p=>cols[opCol[p]].tail===p&&!cols[opCol[p]].closed).map(p=>opCol[p]);if(cand.length)c=Math.max(...cand)}
+  if(c==null&&!o.part&&!preds.length&&i>0){const pc=opCol[i-1];if(!cols[pc].closed&&cols[pc].tail===i-1)c=pc}
   if(c==null){c=cols.length;cols.push({label:o.part||(preds.length?'':'Peza sen nome'),start:i,tail:i})}
   preds.forEach(p=>{const pc=opCol[p];if(pc!==c&&cols[pc].tail===p)cols[pc].closed=true});cols[c].tail=i;opCol[i]=c});
  const LEFT=50,GAP=190,R=13,X=c=>LEFT+c*GAP,Y=i=>110+i*58;
@@ -1147,7 +1148,7 @@ function newCase(){keepAsk('un caso novo baleiro',()=>openCase(true))}
 function openExample(){keepAsk('a funda de exemplo',openExample0)}
 /* Aviso antes de substituír un caso con traballo: o navegador garda un só caso */
 let keepNext=null;
-function sig(x){return JSON.stringify({n:x.caseName,q:x.qty,m:x.minutes,c:x.count,o:x.ops.map(o=>[o.name,o.time,o.post,o.tool,o.pred,o.plan||0,o.notes||'']),p:x.posts.map(p=>[p.machine,p.kind,p.loc,p.person,p.scissors]),t:x.tests.length})}
+function sig(x){return JSON.stringify({n:x.caseName,q:x.qty,m:x.minutes,c:x.count,o:x.ops.map(o=>[o.name,o.time,o.post,o.tool,o.plan||0,o.notes||'']),p:x.posts.map(p=>[p.machine,p.kind,p.loc,p.person,p.scissors]),t:x.tests.length})}
 function hasWork(){if(!state.ops.length&&!state.tests.length)return false;try{return sig(state)!==sig(normalise(initial()))}catch{return true}}
 function keepAsk(what,fn){if(!hasWork())return fn();keepNext=fn;$('caseDlg').open&&$('caseDlg').close();$('keepText').textContent='Este navegador garda un só caso. Se abres '+what+', «'+state.caseName+'» substitúese. Se queres conservalo, descárgao antes (.json) e poderás cargalo despois en Inicio.';$('keepDlg').showModal()}
 function keepGo(go,dl){const fn=keepNext;keepNext=null;$('keepDlg').close();if(!go||!fn)return;if(dl)exportCase();fn()}
@@ -1159,9 +1160,9 @@ function resetCase(){const btn=$('resetBtn');if(!resetArmed){btn.textContent='Pr
 
 /* ---------- Editor de fases ---------- */
 function edit(add){newOp=add;if(!add&&!state.ops[sel-1])return;const last=state.ops[state.ops.length-1];
- const o=add?{name:'',time:null,source:'Estimación',tool:'Man',type:'Operación',pred:state.ops.length?[state.ops.length]:[],part:''}:state.ops[sel-1];
+ const o=add?{name:'',time:null,source:'Estimación',tool:'Man',type:'Operación',pred:[],part:''}:state.ops[sel-1];
  $('editTitle').textContent=add?'Nova operación':'Editar a operación '+sel;$('delBtn').hidden=add;
- $('editFields').innerHTML='<div class="fields"><label>Operación<input required id="oname" maxlength="40" aria-describedby="ohint" autofocus value="'+esc(o.name)+'"><small id="ohint" class="ohint"><span id="ocount" class="ocount">'+o.name.length+'/40</span> · Só a operación básica. As medidas (ex.: a 0,7 cm do canto) escríbense en Observacións ao xerar o PDF.</small></label><label>Tempo (min)<input type="text" inputmode="decimal" placeholder="Ex. 1,5" id="otime" value="'+(o.time==null?'':String(o.time).replace('.',','))+'"></label><label>Orixe<select id="osource">'+options(SOURCES,o.source)+'</select></label><label>Máquina / útil<select id="otool">'+options(TOOLS,o.tool)+'</select></label><label>Tipo ASME<select id="otype">'+options(TYPES,o.type)+'</select></label><label>Precedentes (números con coma)<input id="opred" inputmode="numeric" value="'+o.pred.join(', ')+'"></label><label>Entrada de peza<input id="opart" value="'+esc(o.part)+'"></label></div>';
+ $('editFields').innerHTML='<div class="fields"><label>Operación<input required id="oname" maxlength="40" aria-describedby="ohint" autofocus value="'+esc(o.name)+'"><small id="ohint" class="ohint"><span id="ocount" class="ocount">'+o.name.length+'/40</span> · Só a operación básica. As medidas (ex.: a 0,7 cm do canto) escríbense en Observacións ao xerar o PDF.</small></label><label>Tempo (min)<input type="text" inputmode="decimal" placeholder="Ex. 1,5" id="otime" value="'+(o.time==null?'':String(o.time).replace('.',','))+'"></label><label>Orixe<select id="osource">'+options(SOURCES,o.source)+'</select></label><label>Máquina / útil<select id="otool">'+options(TOOLS,o.tool)+'</select></label><label>Tipo ASME<select id="otype">'+options(TYPES,o.type)+'</select></label><label>Precedentes (opcional: só se ten que esperar por outra ou xunta pezas)<input id="opred" inputmode="numeric" value="'+o.pred.join(', ')+'"></label><label>Entrada de peza<input id="opart" value="'+esc(o.part)+'"></label></div>';
  $('err').textContent='';fitEditor();$('editor').showModal();$('oname').focus()}
 function fitEditor(){const view=window.visualViewport;$('editor').style.setProperty('--keyboardTop',(view?.offsetTop??0)+'px');$('editor').style.setProperty('--keyboardHeight',(view?.height??innerHeight)+'px')}
 window.visualViewport?.addEventListener('resize',fitEditor);window.visualViewport?.addEventListener('scroll',fitEditor);
