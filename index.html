@@ -237,7 +237,7 @@ details.more{margin:8px 0}details.more summary{cursor:pointer;font-weight:650;co
 .pbox .station{border-top:1px solid var(--soft);margin:0;padding:10px 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));align-items:end}.pbox .station select,.pbox .station input:not([type=checkbox]){width:100%;min-height:40px}.pbox .station input[type=checkbox]{width:22px;height:22px}.pbox .station .danger{justify-self:start}.pbox .station>b{display:none}
 .addpost{display:block;width:100%;padding:11px;border-radius:10px;font-weight:600;margin-top:6px}.sum4{align-self:center}
 body.dark .cst{background:#1E3B2A;color:#9BD3AE}
-.balbtn{margin-left:auto;font-weight:700;border:2px solid var(--act);color:var(--act);background:var(--act-bg);border-radius:8px;padding:6px 12px;min-height:36px}#balBtn[aria-expanded=true]{background:var(--act);color:var(--act-ink)}.balbtn:disabled{opacity:.5}.rep tr.same td:first-child,.rep tr.same td:nth-child(2){color:var(--muted)}.rep .over,.over{color:var(--act)}.reph{font-size:15px;margin:12px 0 4px;color:var(--accent)}.exline{margin:0 0 10px;padding:6px 10px;background:var(--soft);border-radius:8px}
+.balbtn{margin-left:auto;font-weight:700;border:2px solid var(--act);color:var(--act);background:var(--act-bg);border-radius:8px;padding:6px 12px;min-height:36px}#balBtn[aria-expanded=true]{background:var(--act);color:var(--act-ink)}.balbtn:disabled{opacity:.5}.scroll{overflow-x:auto;max-width:100%}.rep th,.rep td{padding:6px 6px}@media(max-width:600px){.rep{font-size:13px}.rep th,.rep td{padding:5px 4px}}.rep tr.same td:first-child,.rep tr.same td:nth-child(2){color:var(--muted)}.rep .over,.over{color:var(--act)}.reph{font-size:15px;margin:12px 0 4px;color:var(--accent)}.exline{margin:0 0 10px;padding:6px 10px;background:var(--soft);border-radius:8px}
 fieldset.names{border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:6px 10px}fieldset.names legend{font-weight:650}fieldset.names small{font-weight:400;color:var(--muted)}
 .appfoot{max-width:2200px;margin:14px auto 18px;padding:0 14px;font-size:12.5px;color:var(--muted)}
 /* v5 axustes de espazo */
@@ -584,6 +584,11 @@ function editPlan(fn){
  fn(o.plan,o);if(o.plan)o.post=o.plan.rows[0].post
  },'Op. '+sel+' · reparto cambiado')
 }
+function planTotal(p){return p.mode==='P'?100:total(state)}
+function setAmount(j,v){editPlan(p=>{const r=p.rows;r[j].amount=v;if(p.mode==='D'||r.length<2)return;const want=planTotal(p),others=r.filter((_,n)=>n!==j);
+ let left=want-v-others.slice(0,-1).reduce((a,x)=>a+(+x.amount||0),0);const last=others[others.length-1];
+ if(left>=0)last.amount=p.mode==='U'?Math.round(left):Math.round(left*100)/100})}
+function dropRow(j){editPlan(p=>{const gone=+p.rows[j].amount||0;p.rows.splice(j,1);if(p.mode==='D'||!p.rows.length)return;const big=p.rows.reduce((a,b)=>(+a.amount||0)>=(+b.amount||0)?a:b);big.amount=(+big.amount||0)+gone})}
 function addChoice(){
  editPlan(plan=>{
  const o=state.ops[sel-1],posts=state.posts
@@ -615,14 +620,14 @@ function balUI(s,c){
  <p class="info">${mode==='D'?'A seguinte peza asígnase á combinación con dispoñibilidade prevista máis temperá. Os traslados e as colas poden atrasar o inicio.':mode==='P'?'Sumade 100 %. As pezas sobrantes van ás maiores fraccións.':'Sumade '+N+' unidades, incluída a reserva. As pezas intercálanse segundo a cota de cada fila.'} Se cambias o posto, «Quen o fai» pasa á persoa habitual dese posto; se a fai outra persoa, cámbiaa despois. «Dende» indica o primeiro minuto permitido. Deixade o tempo baleiro para usar a referencia.</p>
  ${rows.map((r,j)=>{
  const update=(k,expr='+this.value')=>`editPlan(p=>p.rows[${j}].${k}=${expr})`
- const input=(k,name,v,step)=>`<label>${name}<input type="number" step="${step}" min="0" ${k==='time'?`placeholder="${esc(o.time??'')}"`:'required'} value="${esc(v??'')}" onchange="if(this.reportValidity()){${update(k,k==='time'?"this.value":'+this.value')}}else draw()"></label>`
+ const input=(k,name,v,step)=>`<label>${name}<input type="number" step="${step}" min="0" ${k==='time'?`placeholder="${esc(o.time??'')}"`:'required'} value="${esc(v??'')}" onchange="if(this.reportValidity()){${k==='amount'?`setAmount(${j},+this.value)`:update(k,k==='time'?"this.value":'+this.value')}}else draw()"></label>`
  const a=c.paths?.[sel-1]?.[j],events=c.people?.[r.person-1]?.events.filter(e=>!e.type&&e.f===sel&&e.a===r.post)
  return `<div class="balrow"><div class="fields">
  ${select('Onde se fai (posto)',`editPlan(p=>{const r=p.rows[${j}];r.post=+this.value;const h=state.posts[r.post-1].person;if(h&&!p.rows.some((x,n)=>n!==${j}&&x.post===r.post&&x.person===h))r.person=h})`,s.posts.map((p,i)=>compatible(o,p)||r.post===i+1?option(i+1,r.post,'P'+(i+1)+' · '+p.machine):'').join(''))}
  ${select('Quen o fai',update('person'),option(0,r.person,'Sen asignar')+Array.from({length:Math.min(200,s.count||0)},(_,n)=>option(n+1,r.person,pn(n+1,s))).join(''))}
  ${mode==='D'?'':input('amount',mode==='U'?'Unidades':'Porcentaxe',o.plan?r.amount:N,mode==='U'?1:'any')}
  ${input('time','Min/ud',r.time,'any')}${input('start','Dende (min)',r.start, 'any')}
- ${rows.length>1?`<button onclick="editPlan(p=>p.rows.splice(${j},1))">Retirar fila</button>`:''}</div>
+ ${rows.length>1?`<button onclick="dropRow(${j})">Retirar fila</button>`:''}</div>
  <small>${c.people&&a?`${a.used} ud · ${value4(a.used*a.d)} min de traballo${events?.length?' · primeira entrada '+value4(events[0].start)+' min · último remate '+value4(events.at(-1).end)+' min':''}`:'Pendente de cálculo'}</small></div>`
  }).join('')}
  <div class="tools"><button class="primary" onclick="addChoice()">+ Asignar outra persoa ou posto</button>${o.plan?'<button onclick="editPlan((p,o)=>delete o.plan)">Quitar reparto personalizado</button>':''}<button onclick="setView('sim')">Ver na liña de tempo →</button></div>
@@ -1123,14 +1128,15 @@ function repRows(s,c){const N=total(s)||1,out=[];
   if(!m.size)m.set(p.person||0,{ops:[],load:0,miss:false});
   [...m].sort((a,b)=>(a[0]===p.person?-1:0)-(b[0]===p.person?-1:0)).forEach(([k,e])=>out.push({i,person:k,ops:e.ops,load:e.miss?null:Math.round(e.load*1000)/1000}))});
  return out}
+function moveOf(s,c,k){const P=c.people?.[k-1];if(!P)return null;return P.events.filter(e=>e.type).reduce((a,e)=>a+e.end-e.start,0)/(total(s)||1)}
 function repPeople(rows){const m=new Map();rows.forEach(r=>{if(!m.has(r.person))m.set(r.person,{posts:[],load:0,miss:false});const e=m.get(r.person);if(r.ops.length){e.posts.push('P'+(r.i+1));if(r.load==null)e.miss=true;else e.load+=r.load}});return [...m].filter(([k,e])=>e.posts.length).sort((a,b)=>(a[0]||1e9)-(b[0]||1e9)).map(([k,e])=>({person:k,posts:[...new Set(e.posts)],load:e.miss?null:e.load}))}
 function resumeHTML(s,c){const r=v=>v==null?'____':fmt(v);
  return '<p><b>Adorno:</b> '+esc(s.caseName)+' · <b>Persoas no equipo:</b> '+r(s.count)+'</p><p>Ritmo = '+r(s.minutes)+' ÷ '+r(total(s))+' = <b>'+r(c.target)+' min</b> · Traballo medio por unidade: <b>'+r(c.work)+' min</b> · Postos mínimos ≈ '+r(c.work)+' ÷ '+r(c.target)+' = '+r(c.postsMin==null?null:Math.round(c.postsMin*100)/100)+' → <b>'+(c.postsMin==null?'____':Math.ceil(c.postsMin-1e-9))+' postos</b></p>'
  +(()=>{const R=repRows(s,c),PP=repPeople(R),ok=L=>L==null||!c.target?'—':L<=c.target+1e-9?'Si':'<b class="over">Non</b>',who=k=>k?esc(pn(k,s)):'<span class="over">Sen asignar</span>';
   return '<p class="hint">Unha fila por posto e persoa: se dúas persoas traballan no mesmo posto, o posto sae en dúas filas.</p><div class="scroll"><table class="rep"><thead><tr><th>Posto</th><th>Máquina</th><th>Persoa</th><th>Operacións</th><th>Carga (min)</th></tr></thead><tbody>'
   +R.map((r,n)=>'<tr'+(n&&R[n-1].i===r.i?' class="same"':'')+'><td>P'+(r.i+1)+'</td><td>'+esc(s.posts[r.i].machine)+' · '+labels[s.posts[r.i].loc]+'</td><td>'+who(r.person)+'</td><td>'+(r.ops.join(', ')||'—')+'</td><td>'+fmt(r.load)+'</td></tr>').join('')+'</tbody></table></div>'
-  +'<h3 class="reph">Carga por persoa</h3><div class="scroll"><table class="rep"><thead><tr><th>Persoa</th><th>Onde</th><th>Carga (min)</th><th>Cabe no ritmo?</th></tr></thead><tbody>'
-  +PP.map(e=>'<tr><td>'+who(e.person)+'</td><td>'+e.posts.join(' + ')+'</td><td>'+fmt(e.load)+'</td><td>'+ok(e.load)+'</td></tr>').join('')+'</tbody></table></div>'
+  +'<h3 class="reph">Carga por persoa</h3><div class="scroll"><table class="rep"><thead><tr><th>Persoa</th><th>Onde</th><th>Traballo</th><th>Despraz.</th><th>Total</th><th>Cabe no ritmo?</th></tr></thead><tbody>'
+  +PP.map(e=>{const mv=moveOf(s,c,e.person),T=e.load==null||mv==null?null:e.load+mv;return '<tr><td>'+who(e.person)+'</td><td>'+e.posts.join(' + ')+'</td><td>'+fmt(e.load)+'</td><td>'+(mv==null?'—':fmt(Math.round(mv*100)/100))+'</td><td><b>'+(T==null?'—':fmt(Math.round(T*100)/100))+'</b></td><td>'+ok(T)+'</td></tr>'}).join('')+'</tbody></table></div><p class="hint">Desprazamentos: minutos por unidade que a persoa pasa levando pezas ou camiñando dun posto a outro (inclúe ir e volver se traballa en dous postos).</p>'
   +'<p class="hint">Carga dos postos (máquinas): '+s.posts.map((p,i)=>'P'+(i+1)+' '+fmt(c.loads[i])).join(' · ')+(c.target?' · ritmo '+fmt(c.target):'')+'</p>'})()
  +'<p><b>Posto con máis carga:</b> '+(c.max==null?'—':c.loads.map((n,i)=>n===c.max?'P'+(i+1):'').filter(Boolean).join(', ')+' ('+fmt(c.max)+' min) · Pasa do ritmo? '+(c.target?(c.max>c.target?'Si':'Non'):'—'))+'</p>'
  +'<p><b>Percorrido:</b> '+esc(c.route)+' · Traslados (con entrada e saída): '+(s.ops.length?c.legs.length+2:0)+' · Retornos a postos visitados: '+c.backs+'</p>'}
