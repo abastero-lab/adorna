@@ -216,6 +216,26 @@ dialog::backdrop{background:#0f2a3666}
 #tip{position:fixed;z-index:50;max-width:300px;background:#18323f;color:#fff;font:13px/1.4 Inter,system-ui,sans-serif;padding:7px 10px;border-radius:7px;box-shadow:0 4px 14px #0004;pointer-events:none}#tip[hidden]{display:none}
 [data-tip]{cursor:help}[data-tip]:focus-visible{outline:3px solid var(--warn);outline-offset:1px}
 .opennote{display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:2200px;margin:6px auto 0;padding:6px 14px;background:var(--soft);border:1px solid var(--line);border-radius:8px;font-size:14px}.opennote[hidden]{display:none}.opennote button{padding:3px 10px}
+.bigq{font-size:18px;margin:2px 0 10px}.bigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin:0 0 10px}
+.bigbtn{display:flex;gap:12px;align-items:center;text-align:left;padding:14px;min-height:72px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);font:inherit;cursor:pointer}
+.bigbtn:hover{border-color:var(--accent)}.bigbtn b{display:block;font-size:16px}.bigbtn small{display:block;color:var(--muted);font-size:13px}
+.bic{flex:none;width:40px;height:40px;border-radius:10px;background:var(--soft);color:var(--accent);display:grid;place-items:center}
+details.more{margin:8px 0}details.more summary{cursor:pointer;font-weight:650;color:var(--accent);padding:6px 0}
+.cbox{border:1px solid var(--line);border-radius:12px;margin:0 0 10px;background:var(--panel)}.cbox[open]{border:2px solid var(--accent)}
+.cbox>summary,.pbox>summary{display:flex;align-items:center;gap:10px;padding:12px 14px;min-height:56px;cursor:pointer;list-style:none}
+.cbox>summary::-webkit-details-marker,.pbox>summary::-webkit-details-marker{display:none}
+.cbox>summary::after,.pbox>summary::after{content:"▾";color:var(--accent);font-size:18px;margin-left:4px}.cbox[open]>summary::after,.pbox[open]>summary::after{content:"▴"}
+.cnum{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-size:14px}
+.cbox.miss .cnum{background:var(--act);color:var(--act-ink)}.cbox[data-box=axustes] .cnum{background:var(--line);color:var(--text)}
+.ct{flex:1;min-width:0}.ct b{display:block;font-size:15.5px;color:var(--text)}.ct small{display:block;color:var(--muted);font-size:13px}
+.cst{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:20px;background:#E3F1E8;color:#1E6B3A;white-space:nowrap}
+.cst.miss{background:var(--act-bg);color:var(--act);border:1px solid var(--act)}
+.cbody{padding:0 14px 12px;border-top:1px solid var(--soft)}
+.pbox{border:1px solid var(--line);border-radius:10px;margin:8px 0}.pbox[open]{border:2px solid var(--accent)}.pbox.miss{border:2px solid var(--act);background:var(--act-bg)}
+.pbox .pn{flex:none;width:30px;color:var(--accent);font-weight:800}.pbox .ct{font-size:14.5px;color:var(--text)}.pmiss{color:var(--act);font-weight:700}
+.pbox .station{border-top:1px solid var(--soft);margin:0;padding:10px 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));align-items:end}.pbox .station select,.pbox .station input:not([type=checkbox]){width:100%;min-height:40px}.pbox .station input[type=checkbox]{width:22px;height:22px}.pbox .station .danger{justify-self:start}.pbox .station>b{display:none}
+.addpost{display:block;width:100%;padding:11px;border-radius:10px;font-weight:600;margin-top:6px}.sum4{align-self:center}
+body.dark .cst{background:#1E3B2A;color:#9BD3AE}
 .exline{margin:0 0 10px;padding:6px 10px;background:var(--soft);border-radius:8px}
 fieldset.names{border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:6px 10px}fieldset.names legend{font-weight:650}fieldset.names small{font-weight:400;color:var(--muted)}
 .appfoot{max-width:2200px;margin:14px auto 18px;padding:0 14px;font-size:12.5px;color:var(--muted)}
@@ -286,17 +306,10 @@ fieldset.names{border:1px solid var(--line);border-radius:8px;margin:8px 0;paddi
  <button type="button" role="tab" id="t-cases" aria-controls="casesTab" onclick="openTab('cases')">Escenarios</button>
  <button type="button" role="tab" id="t-resume" aria-controls="resumeTab" onclick="openTab('resume')">Resumo 3.3</button>
 </nav>
-<section class="tabpanel" role="tabpanel" id="startTab"><p class="exline">Queredes ver un caso completo? <button type="button" onclick="openExample()">Abrir a funda de exemplo</button><span id="startGuide"></span></p><h2>Cantas unidades ides fabricar?</h2><div class="fields"><label>Pedido<input id="qty4" type="number" min="1" required onchange="if(this.reportValidity())set4('qty',+this.value)"></label><label>Reserva<input id="res4" type="number" min="0" required onchange="if(this.reportValidity())act(()=>{state.deliv.reserve=this.value})"></label><b id="sum4"></b><button onclick="openTab('config')">Configurar postos →</button></div><p>Engadide ou editade as operacións na lista superior. Escollede como pasan as pezas en <button onclick="openTab('legs')">Traslados</button> e mirade o reparto na <button onclick="setView('sim')">Liña de tempo</button>.</p><details><summary>Como probar coa funda triangular?</summary><p>Gardade un escenario. Movede a fase 4 do ferro á mesa e comparade os resultados. Os tempos e localizacións iniciais son exemplos.</p></details>
-
-
-
- <button type="button" id="resetBtn" onclick="resetCase()">Restaurar caso inicial</button>
- <h2 style="margin-top:16px">Gardar, cargar ou empezar de cero</h2>
- <p class="info">Os cambios gárdanse só neste navegador. Para entregalos ou levalos a outro dispositivo, descarga o ficheiro do caso e cárgao despois aquí.</p>
- <div class="tools"><button type="button" onclick="exportCase()">Descargar caso (.json)</button><button type="button" onclick="$('importFile').click()">Cargar caso…</button><input type="file" id="importFile" accept=".json,application/json" hidden><button type="button" onclick="newCase()">Novo caso baleiro</button></div>
+<section class="tabpanel" role="tabpanel" id="startTab"><h2 class="bigq">Que queredes facer?</h2><div class="bigs"><button type="button" class="bigbtn" onclick="newCase()"><span class="bic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span><span><b>Empezar un caso novo</b><small>Pedido, pezas e persoas, nunha xanela</small></span></button><button type="button" class="bigbtn" onclick="openExample()"><span class="bic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4zM4 7l3-3h10l3 3"/></svg></span><span><b>Abrir a funda de exemplo</b><small>Un caso completo para ver como funciona</small></span></button><button type="button" class="bigbtn" onclick="$('importFile').click()"><span class="bic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M4 15v5h16v-5"/></svg></span><span><b>Cargar un caso gardado</b><small>O ficheiro .json que descargastes</small></span></button><button type="button" class="bigbtn" onclick="exportCase()"><span class="bic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 15v5h16v-5"/></svg></span><span><b>Descargar o caso</b><small>Para gardalo, entregalo ou seguir noutro equipo</small></span></button></div><input type="file" id="importFile" accept=".json,application/json" hidden><p class="info">Os cambios gárdanse só neste navegador. Para entregalos ou levalos a outro dispositivo, descargade o caso.<span id="startGuide"></span></p><details class="more"><summary>Máis opcións</summary><p>Engadide ou editade as operacións na lista superior. Escollede como pasan as pezas en <button type="button" onclick="openTab('legs')">Traslados</button> e mirade o reparto na <button type="button" onclick="setView('sim')">Liña de tempo</button>.</p><p><b>Probar coa funda:</b> gardade un escenario, movede a operación 4 do ferro á mesa e comparade os resultados. Os tempos e localizacións iniciais son exemplos.</p><button type="button" id="resetBtn" onclick="resetCase()">Restaurar caso inicial</button></details>
  <p id="fileStatus" class="status" role="status"></p></section>
 <section class="tabpanel" role="tabpanel" id="metricsTab" hidden><div id="metrics" class="metrics"></div><p class="info" id="missing"></p><small id="baseInfo"></small></section>
-<section class="tabpanel" role="tabpanel" id="configTab" hidden><p id="configStatus" class="status" role="status"></p><p class="info">Podedes engadir postos en calquera momento. Desfixar permite editar o taller do caso activo. Os escenarios gardados conservan os seus postos. A velocidade inicial de 60 m/min é un exemplo.</p><div id="lock4"></div><div id="settings"></div><button type="button" onclick="addStation()">Engadir posto</button></section>
+<section class="tabpanel" role="tabpanel" id="configTab" hidden><p id="configStatus" class="status" role="status"></p><div id="settings"></div></section>
 <section class="tabpanel" role="tabpanel" id="legsTab" hidden><div id="legs"></div></section><section class="tabpanel" role="tabpanel" id="casesTab" hidden></section>
 <section class="tabpanel" role="tabpanel" id="resumeTab" hidden><div id="resume"></div><div class="tools"><button type="button" onclick="printResume()">Imprimir resumo</button></div></section>
 
@@ -817,8 +830,7 @@ function draw4(s,c){
  showFixed(s)
  $('simTab').innerHTML=timeline(c);if(c.people)tick4(0)
  $('casesTab').innerHTML=scenarios(s,c)
- $('qty4').value=s.qty??'';$('res4').value=s.deliv.reserve||0;$('sum4').textContent='Total para fabricar · '+total(s)
- $('legs').innerHTML=trans(s,c)
+  $('legs').innerHTML=trans(s,c)
 }
 
 /* ---------- Estado, gardado e desfacer ---------- */
@@ -903,16 +915,32 @@ function saveCase(){const q=num($('cQty')),r=num($('cRes'))??0,m=num($('cMin')),
 const options=(items,current)=>items.map(x=>'<option '+(x===current?'selected':'')+'>'+esc(x)+'</option>').join('');
 function numeric(label,value,attrs,min=0,step='any'){return '<label>'+label+'<input type="number" inputmode="decimal" min="'+min+'" step="'+step+'" value="'+(value??'')+'" '+attrs+'></label>'}
 function num(el){return el.value===''?null:Number(el.value)}
+let openBoxes=new Set(),openPost=-1;
+function cbox(n,key,title,sum,stat,body){const o=openBoxes.has(key);
+ return '<details class="cbox'+(stat&&stat!=='ok'?' miss':'')+'" data-box="'+key+'" '+(o?'open':'')+'><summary><span class="cnum">'+n+'</span><span class="ct"><b>'+title+'</b><small>'+sum+'</small></span>'+(stat==='ok'?'<span class="cst">Feito</span>':stat?'<span class="cst miss">'+stat+'</span>':'')+'</summary><div class="cbody">'+body+'</div></details>'}
+function postMiss(s,p){return !p.machine.trim()?'Falta o nome':!(p.person&&p.person<=(s.count||0))?'Falta a persoa':''}
 function settings(){const s=state;
- return '<div class="fields"><label>Adorno / modelo<input data-set="caseName" data-id="caseName" value="'+esc(s.caseName)+'"></label></div><div class="fields">'
- +[['Tempo dispoñible (min)','minutes',.001,'any'],['Persoas','count',1,1],['Velocidade estimada (m/min)','speed',.001,'any'],['Espera adicional á saída (min/peza)','wait',0,'any']].map(([l,k,min,step])=>numeric(l,s[k],'data-set="'+k+'" data-id="s-'+k+'"',min,step)).join('')+'</div>'
- +'<fieldset class="names"><legend>Nomes do equipo <small>(opcional: se o deixades baleiro, sae «Persoa 1»…)</small></legend><div class="fields">'+Array.from({length:Math.min(200,s.count||0)},(_,i)=>'<label>Persoa '+(i+1)+'<input data-name="'+i+'" data-id="nm'+i+'" maxlength="30" placeholder="Persoa '+(i+1)+'" value="'+esc(s.names?.[i]||'')+'"></label>').join('')+'</div></fieldset>'
- +'<div class="fields"><label>Custo de man de obra<select data-set="rateMode" data-id="s-rateMode"><option value="anual" '+(s.rateMode==='anual'?'selected':'')+'>Bruto anual</option><option value="hora" '+(s.rateMode==='hora'?'selected':'')+'>Prezo por hora</option></select></label>'
- +(s.rateMode==='anual'?numeric('Bruto anual (€)',s.annual,'data-set="annual" data-id="s-annual"',0,'any')+numeric('Horas anuais','hours','data-set="hours" data-id="s-hours"',1,'any').replace('value="hours"','value="'+(s.hours??'')+'"')+'<span class="info">= '+(rateOf(s)==null?'—':fmt(Math.round(rateOf(s)*100)/100))+' €/h · '+HOURS_DEFAULT+' h: traballo efectivo 2026 do convenio do téxtil (art. 28). Só salario bruto, sen cotizacións da empresa.</span>':numeric('Custo (€/h)',s.rate,'data-set="rate" data-id="s-rate"',0,'any'))+'</div>'
- +s.posts.map((p,i)=>'<div class="station fields"><b>P'+(i+1)+'</b><label>Máquina / recurso<input data-post="'+i+'" data-f="machine" data-id="p'+i+'m" value="'+esc(p.machine)+'"></label><label>Tipo<select data-post="'+i+'" data-f="kind" data-id="p'+i+'k">'+options(KINDS,p.kind)+'</select></label>'
+ const named=(s.names||[]).slice(0,s.count||0).filter(x=>String(x||'').trim()).length;
+ const misses=s.posts.map(p=>postMiss(s,p)).filter(Boolean).length,noPers=s.posts.filter(p=>!(p.person&&p.person<=(s.count||0))).length;
+ const r=rateOf(s);
+ const b1='<div class="fields"><label>Adorno / modelo<input data-set="caseName" data-id="caseName" maxlength="60" value="'+esc(s.caseName)+'"></label></div><div class="fields"><label>Pedido<input id="qty4" data-id="qty4" type="number" inputmode="numeric" min="1" required onchange="if(this.reportValidity())set4(\'qty\',+this.value)" value="'+(s.qty??'')+'"></label><label>Reserva<input id="res4" data-id="res4" type="number" inputmode="numeric" min="0" required onchange="if(this.reportValidity())act(()=>{state.deliv.reserve=this.value})" value="'+(s.deliv?.reserve||0)+'"></label><b id="sum4" class="sum4">Total para fabricar · '+total(s)+'</b></div><div class="fields">'+numeric('Tempo dispoñible (min)',s.minutes,'data-set="minutes" data-id="s-minutes"',.001,'any')+'</div>';
+ const b2='<div class="fields">'+numeric('Persoas',s.count,'data-set="count" data-id="s-count"',1,1)+'</div><fieldset class="names"><legend>Nomes do equipo <small>(opcional: se o deixades baleiro, sae «Persoa 1»…)</small></legend><div class="fields">'+Array.from({length:Math.min(200,s.count||0)},(_,i)=>'<label>Persoa '+(i+1)+'<input data-name="'+i+'" data-id="nm'+i+'" maxlength="30" placeholder="Persoa '+(i+1)+'" value="'+esc(s.names?.[i]||'')+'"></label>').join('')+'</div></fieldset>';
+ const b3='<p class="info">Tocade un posto para editalo. Podedes engadir postos en calquera momento; «Desfixar» permite editar o taller do caso activo e os escenarios gardados conservan os seus postos.</p><div id="lock4"></div>'
+  +s.posts.map((p,i)=>{const m=postMiss(s,p);return '<details class="pbox'+(m?' miss':'')+'" data-post-box="'+i+'" '+(openPost===i?'open':'')+'><summary><b class="pn">P'+(i+1)+'</b><span class="ct">'+esc(p.machine||'(sen nome)')+' · '+labels[p.loc]+'<small>'+(m?'<span class="pmiss">'+m+'</span>':esc(pn(p.person,s))+(p.scissors?' · tixeira':''))+'</small></span></summary><div class="station fields">'+'<label>Máquina / recurso<input data-post="'+i+'" data-f="machine" data-id="p'+i+'m" value="'+esc(p.machine)+'"></label><label>Tipo<select data-post="'+i+'" data-f="kind" data-id="p'+i+'k">'+options(KINDS,p.kind)+'</select></label>'
  +'<label>Localización fixa<select onchange="act(()=>{state.posts['+i+'].loc=+this.value;for(const k of Object.keys(state.measures))if(k.split(\'-\').map(Number).includes('+(i+1)+'))delete state.measures[k]})">'+labels.map((n,j)=>'<option value="'+j+'" '+(j===p.loc?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'
   +'<label>Persoa<select data-post="'+i+'" data-f="person" data-id="p'+i+'p" class="'+(p.person&&p.person<=(s.count||0)?'':'falta')+'"><option value="0">— Escolle —</option>'+Array.from({length:Math.min(200,s.count||0)},(_,n)=>'<option value="'+(n+1)+'" '+(p.person===n+1?'selected':'')+'>'+esc(pn(n+1,s))+'</option>').join('')+'</select></label>'
-  +'<label><span>Tixeira</span><input type="checkbox" data-post="'+i+'" data-f="scissors" data-id="p'+i+'s" '+(p.scissors?'checked':'')+'></label><button type="button" class="danger" '+(i!==s.posts.length-1?'hidden':'')+' onclick="deleteStation('+i+')">Eliminar P'+(i+1)+'</button></div>').join('')}
+  +'<label><span>Tixeira</span><input type="checkbox" data-post="'+i+'" data-f="scissors" data-id="p'+i+'s" '+(p.scissors?'checked':'')+'></label><button type="button" class="danger" '+(i!==s.posts.length-1?'hidden':'')+' onclick="deleteStation('+i+')">Eliminar P'+(i+1)+'</button>'+'</div></details>'}).join('')
+  +'<button type="button" id="addPostBtn" class="addpost" onclick="addStation()">+ Engadir posto</button>';
+ const b4='<div class="fields"><label>Custo de man de obra<select data-set="rateMode" data-id="s-rateMode"><option value="anual" '+(s.rateMode==='anual'?'selected':'')+'>Bruto anual</option><option value="hora" '+(s.rateMode==='hora'?'selected':'')+'>Prezo por hora</option></select></label>'
+ +(s.rateMode==='anual'?numeric('Bruto anual (€)',s.annual,'data-set="annual" data-id="s-annual"',0,'any')+numeric('Horas anuais','hours','data-set="hours" data-id="s-hours"',1,'any').replace('value="hours"','value="'+(s.hours??'')+'"')+'<span class="info">= '+(rateOf(s)==null?'—':fmt(Math.round(rateOf(s)*100)/100))+' €/h · '+HOURS_DEFAULT+' h: traballo efectivo 2026 do convenio do téxtil (art. 28). Só salario bruto, sen cotizacións da empresa.</span>':numeric('Custo (€/h)',s.rate,'data-set="rate" data-id="s-rate"',0,'any'))+'</div>';
+ const b5='<p class="info">A velocidade inicial de 60 m/min é un exemplo.</p><div class="fields">'+[['Velocidade estimada (m/min)','speed',.001,'any'],['Espera adicional á saída (min/peza)','wait',0,'any']].map(([l,k,min,step])=>numeric(l,s[k],'data-set="'+k+'" data-id="s-'+k+'"',min,step)).join('')+'</div>';
+ return '<h2 class="bigq">Configuración</h2>'
+  +cbox(1,'pedido','Pedido e tempo',(s.qty??'?')+' u + '+(s.deliv?.reserve||0)+' de reserva · '+(s.minutes==null?'tempo sen poñer':fmt(s.minutes)+' min'),s.qty&&s.minutes?'ok':'Falta',b1)
+  +cbox(2,'equipo','Equipo',(s.count||0)+' persoa'+(s.count===1?'':'s')+' · '+(named?named+' con nome':'sen nomes'),s.count?'ok':'Falta',b2)
+  +cbox(3,'postos','Postos do taller',s.posts.length+' posto'+(s.posts.length===1?'':'s')+(noPers?' · '+noPers+' sen persoa':''),misses?'Falta'+(misses>1?'n ':' ')+misses:'ok',b3)
+  +cbox(4,'custo','Custo da man de obra',r==null?'sen poñer':(s.rateMode==='anual'?String(Math.round(s.annual??0)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' € brutos · ':'')+fmt(Math.round(r*100)/100)+' €/h',r==null?'Falta':'ok',b4)
+  +cbox(5,'axustes','Axustes avanzados','Velocidade '+(s.speed==null?'?':fmt(s.speed))+' m/min · espera '+(s.wait==null?'?':fmt(s.wait)),'',b5)}
+$('settings').addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.box){d.open?openBoxes.add(d.dataset.box):openBoxes.delete(d.dataset.box)}else if(d.dataset?.postBox!=null){const i=+d.dataset.postBox;if(d.open){openPost=i;$('settings').querySelectorAll('details.pbox[open]').forEach(x=>{if(x!==d)x.open=false})}else if(openPost===i)openPost=-1}},true);
 $('settings').addEventListener('change',e=>{const t=e.target;if(t.type==='number'&&!t.reportValidity())return;
  if(t.dataset.name!=null){const i=+t.dataset.name,v=t.value.trim().slice(0,30);act(()=>{state.names[i]=v},v?'Persoa '+(i+1)+' chámase agora '+v+'.':'Persoa '+(i+1)+' sen nome.','configStatus');return}
  if(t.dataset.set){const k=t.dataset.set;act(()=>{state[k]=k==='caseName'?(t.value.trim()||'Sen nome'):k==='rateMode'?t.value:num(t)});return}
@@ -921,15 +949,15 @@ function post(i,k,v){act(()=>{state.posts[i][k]=v})}
 function canFix(){
  const i=state.posts.findIndex(p=>!p.machine.trim()||state.posts.filter(q=>q.loc===p.loc||q.machine.trim().toLowerCase()===p.machine.trim().toLowerCase()).length>1)
  if(i<0)return true
- openTab('config');status('Revisa P'+(i+1)+'. Cada posto precisa un nome e unha localización propios.','configStatus');return false
+ openTab('config');openPostBox(i);status('Revisa P'+(i+1)+'. Cada posto precisa un nome e unha localización propios.','configStatus');return false
 }
 function showFixed(s){
  const n=s.fixedCount
  $('lock4').innerHTML=(n?'<b>'+(n===1?'P1 fixo':'P1–P'+n+' fixos')+'</b> <button onclick="set4(\'fixedCount\',0);status(\'Postos editables. Ao gardar un escenario volverán quedar fixos.\',\'configStatus\')">Desfixar postos</button> ':'')+(n<s.posts.length?'<button onclick="if(canFix())set4(\'fixedCount\',state.posts.length)">'+(n?'Fixar novos postos':'Fixar postos do taller')+'</button>':'Podes engadir outro posto abaixo.')
  $('settings').querySelectorAll('.station').forEach((row,i)=>row.querySelectorAll('[data-f=machine],[data-f=kind],select:not([data-f]),button.danger').forEach(t=>t.disabled=i<n))
- $('configTab').lastElementChild.disabled=places.every((_,i)=>s.posts.some(p=>p.loc===i))
+ if($('addPostBtn'))$('addPostBtn').disabled=places.every((_,i)=>s.posts.some(p=>p.loc===i))
 }
-function addStation(){act(()=>{state.posts.push({loc:places.findIndex((p,i)=>!state.posts.some(t=>t.loc===i)),machine:'',kind:'Mesa',person:0,x:50,y:50,scissors:false})},'Engadiuse P'+(state.posts.length+1)+'. Completa o nome, o tipo e a localización.','configStatus');$('settings').querySelectorAll('[data-f=machine]')[state.posts.length-1]?.focus()}
+function addStation(){openBoxes.add('postos');openPost=state.posts.length;act(()=>{state.posts.push({loc:places.findIndex((p,i)=>!state.posts.some(t=>t.loc===i)),machine:'',kind:'Mesa',person:0,x:50,y:50,scissors:false})},'Engadiuse P'+(state.posts.length+1)+'. Completa o nome, o tipo e a localización.','configStatus');$('settings').querySelectorAll('[data-f=machine]')[state.posts.length-1]?.focus()}
 function deleteStation(i){if(i<state.fixedCount||i!==state.posts.length-1)return;const used=state.ops.map((o,j)=>choices(state,o).some(r=>r.post===i+1)?'Op. '+(j+1):'').filter(Boolean);
  if(state.posts.length<2)return status('Ten que quedar polo menos un posto.','configStatus');
  if(used.length)return status('P'+(i+1)+' ten operacións asignadas ('+used.join(', ')+'). Cámbiaas de posto antes de eliminalo.','configStatus');
@@ -950,7 +978,8 @@ function keepFocus(container,render){const a=document.activeElement,id=a&&contai
 /* ---------- Pestanas e tema ---------- */
 const TABS=['start','config','legs','metrics','resume','cases'];let tab='start';
 function jumpAlerts(){const p=$('pInsp');if(!p.classList.contains('mopen')&&getComputedStyle($('mToggle')).display!=='none')toggleInsp();const a=document.querySelector('#pInsp .alerts');a.scrollIntoView({block:'nearest',behavior:'smooth'});a.classList.add('flash');setTimeout(()=>a.classList.remove('flash'),1600)}
-function goPersons(){openTab('config');setTimeout(()=>{const e=$('settings').querySelector('select.falta');if(e){e.scrollIntoView({block:'center'});e.focus()}},50)}
+function openPostBox(i){openBoxes.add('postos');openPost=i;keepFocus($('settings'),settings);draw4(state,calc(state))}
+function goPersons(){const i=state.posts.findIndex(p=>!(p.person&&p.person<=(state.count||0)));openTab('config');openPostBox(i);setTimeout(()=>{const e=$('settings').querySelector('select.falta');if(e){e.scrollIntoView({block:'center'});e.focus()}},50)}
 function openTab(t){tab=t;TABS.forEach(k=>{$(k+'Tab').hidden=k!==t;$('t-'+k).setAttribute('aria-selected',k===t)});$(t+'Tab').scrollIntoView({block:'nearest',behavior:'smooth'})}
 function openConfig(){openTab('config')}
 function setTheme(dark){document.body.classList.toggle('dark',dark);$('themeBtn').setAttribute('aria-pressed',dark);$('themeBtn').textContent=dark?'Modo claro':'Modo escuro';try{localStorage.setItem('adorna-tema',dark?'escuro':'claro')}catch{}}
