@@ -92,6 +92,7 @@ select.falta{border:2px solid var(--act);background:var(--act-bg)}
 .abar{position:absolute;left:0;bottom:4px;height:5px;background:var(--line);border-radius:2px}
 .goal{position:absolute;top:-5px;bottom:-5px;border-left:2px dashed var(--warn)}
 .mqs{display:none}@media(max-width:480px){table.rep .mq{display:none}table.rep .mqs{display:block;font-size:11px;color:var(--muted)}table.rep{font-size:12px}table.rep th{font-size:10.5px}table.rep th,table.rep td{padding:5px 3px}}
+#bulkDlg{width:min(560px,94vw)}#bulkDlg form{padding:16px 18px;display:grid;gap:10px;max-height:88vh;overflow:auto}#bulkDlg h2{margin:0}#bulkList{display:grid;gap:4px;max-height:40vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px}#bulkList .bk{display:flex;gap:6px;align-items:baseline;font-size:14px}#bulkList small{color:var(--muted)}#bulkDlg .actions{display:flex;justify-content:flex-end;gap:8px}
 .walkkey{display:inline-block;width:14px;height:9px;background:#6B92A3;border-radius:2px;vertical-align:middle}
 .walkblk{position:absolute;top:15%;bottom:15%;background:#6B92A3}
 .goal span{position:absolute;top:-1px;left:4px;font-size:11px;color:var(--warn);white-space:nowrap}
@@ -278,7 +279,7 @@ fieldset.names{border:1px solid var(--line);border-radius:8px;margin:8px 0;paddi
   <div id="alertJump"></div><div id="inspBody"></div>
   <div class="two" id="selRow"><label>Posto<select id="assign"></select></label><label id="personLab">Persoa<select id="assignP"></select></label></div><p id="planNote" class="why" hidden></p><p id="inspStatus" class="okst" role="status"></p><div id="effect"></div>
   <div class="alerts"><h2>Avisos</h2><div id="alerts"></div></div>
-  <div class="btnrow"><button type="button" onclick="openBal()" class="primary" id="inspBal">Equilibrar op.</button><button type="button" id="editBtn" onclick="edit(false)">Editar</button><button type="button" id="upBtn" onclick="moveOp(-1)" aria-label="Subir">↑ Subir</button><button type="button" id="downBtn" onclick="moveOp(1)" aria-label="Baixar">↓ Baixar</button><button type="button" id="delBtn2" class="danger" onclick="deleteOp()">Eliminar</button></div><p id="moveWhy" class="why"></p></div></article>
+  <div class="btnrow"><button type="button" onclick="openBal()" class="primary" id="inspBal">Equilibrar op.</button><button type="button" id="editBtn" onclick="edit(false)">Editar</button><button type="button" id="bulkBtn" onclick="openBulk()">Cambiar varias…</button><button type="button" id="upBtn" onclick="moveOp(-1)" aria-label="Subir">↑ Subir</button><button type="button" id="downBtn" onclick="moveOp(1)" aria-label="Baixar">↓ Baixar</button><button type="button" id="delBtn2" class="danger" onclick="deleteOp()">Eliminar</button></div><p id="moveWhy" class="why"></p></div></article>
  <article class="panel" id="pList"><button type="button" class="railbtn" onclick="setMode('normal')" title="Abrir as operacións">Operacións</button><div class="pin">
   <div class="title"><h2>Operacións</h2><button class="action addPhase" type="button" onclick="edit(true)">Engadir operación</button></div>
   <p id="phaseStatus" class="status" role="status"></p>
@@ -326,6 +327,7 @@ fieldset.names{border:1px solid var(--line);border-radius:8px;margin:8px 0;paddi
 <fieldset class="pieces"><legend>Pezas do modelo</legend><p class="info">Escribide cada peza unha vez, coa cantidade que leva unha unidade (ex.: Dianteiro · 2).</p><div id="cPieces"></div><button type="button" onclick="pieceRow()">+ Engadir peza</button></fieldset>
 <p id="caseErr" role="alert" class="notice"></p>
 <div class="actions"><button type="button" onclick="$('caseDlg').close()">Cancelar</button><button type="button" class="primary" onclick="saveCase()">Gardar</button></div></form></dialog>
+<dialog id="bulkDlg" aria-labelledby="bulkTitle"><form method="dialog"><h2 id="bulkTitle">Cambiar varias operacións</h2><p class="info">Marcade as operacións e escollede o posto, a persoa ou os dous. O que deixedes en «Sen cambiar» queda como está.</p><div class="tools"><button type="button" onclick="bulkAll(true)">Marcar todas</button><button type="button" onclick="bulkAll(false)">Ningunha</button></div><div id="bulkList"></div><div class="fields"><label>Posto<select id="bulkPost"></select></label><label>Persoa<select id="bulkPerson"></select></label></div><p id="bulkErr" role="alert" class="notice"></p><div class="actions"><button type="button" onclick="$('bulkDlg').close()">Cancelar</button><button type="button" class="primary" onclick="applyBulk()">Aplicar</button></div></form></dialog>
 <dialog id="keepDlg" aria-labelledby="keepTitle"><form method="dialog"><h2 id="keepTitle">Gardar o caso actual?</h2><p id="keepText"></p><div class="actions"><button type="button" onclick="keepGo(false)">Cancelar</button><button type="button" onclick="keepGo(true,false)">Continuar sen descargar</button><button type="button" class="primary" onclick="keepGo(true,true)">Descargar e continuar</button></div></form></dialog>
 <dialog id="pdfDlg" aria-labelledby="pdfTitle"><form method="dialog" id="pdfForm"><h2 id="pdfTitle">Descargar entregables en PDF</h2>
 <p class="info">Saen cos datos da mesa e co formato das follas do proxecto. O que a mesa non sabe queda en branco para cubrir á man.</p>
@@ -382,7 +384,7 @@ function normalise(r){
  const clamp=v=>Math.min(100,Math.max(0,v??50));
  const posts=r.posts.map(p=>({machine:String(p?.machine??''),kind:KINDS.includes(p?.kind)?p.kind:'Outra',person:Number.isInteger(p?.person)&&p.person>=0?p.person:0,x:clamp(nn(p?.x)),y:clamp(nn(p?.y)),scissors:!!p?.scissors,reg:String(p?.reg??'')}));
  const ops=r.ops.map((o,i)=>{if(!o||typeof o!=='object')throw new Error('fase');const pred=Array.isArray(o.pred)?[...new Set(o.pred.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=i))]:[];
-  return {name:String(o.name??''),time:nn(o.time),tool:TOOLS.includes(o.tool)?o.tool:'Outra',type:TYPES.includes(o.type)?o.type:'Operación',source:SOURCES.includes(o.source)?o.source:'Estimación',pred,part:String(o.part??''),stitch:String(o.stitch??''),notes:String(o.notes??''),post:Number.isInteger(o.post)&&o.post>=1&&o.post<=posts.length?o.post:1}});
+  return {name:String(o.name??''),time:nn(o.time),tool:TOOLS.includes(o.tool)?o.tool:'Outra',type:TYPES.includes(o.type)?o.type:'Operación',source:SOURCES.includes(o.source)?o.source:'Estimación',pred,part:String(o.part??''),stitch:String(o.stitch??''),notes:String(o.notes??''),post:Number.isInteger(o.post)&&o.post>=1&&o.post<=posts.length?o.post:1,person:Number.isInteger(o.person)&&o.person>=1?o.person:0}});
  const measures={};const src=r.measures&&typeof r.measures==='object'?r.measures:{};
  for(const [k,v] of Object.entries(src)){if(!v||typeof v!=='object')continue;let pair=null;
   if(/^\d+-\d+$/.test(k))pair=k;else{const p=k.split(':').map(Number);if(p.length===4&&p.every(Number.isInteger))pair=Math.min(p[2],p[3])+'-'+Math.max(p[2],p[3])}
@@ -411,7 +413,7 @@ function basic(s){
   if(!v.machine)(used?block:info).push('P'+(i+1)+' sen máquina ou recurso.');
   else if(machines.has(v.machine.toLowerCase()))block.push('Máquina duplicada: '+v.machine+'.');
   if(v.machine)machines.add(v.machine.toLowerCase());
-  if(!v.person||v.person>(s.count||0)){if(ops.some(o=>!o.plan&&o.post===i+1))noPerson.push('P'+(i+1));return}
+  if(!v.person||v.person>(s.count||0)){if(ops.some(o=>!o.plan&&o.post===i+1&&!o.person))noPerson.push('P'+(i+1));return}
   const prev=persons.get(v.person);
   if(prev)info.push(pn(v.person,s)+' leva varios postos (P'+prev.posts.join(', P')+' e P'+(i+1)+'): súmanse os seus tempos.');
   const p=prev??{w:0,t:0,posts:[]};
@@ -470,7 +472,7 @@ function total(s){return (s.qty||0)+Number(s.deliv?.reserve||0)}
 function distance(s,a,b){const p=places[s.posts[a-1].loc],q=places[s.posts[b-1].loc];return Math.hypot(p.x-q.x,p.y-q.y)*.05}
 
 function choices(s,o){
- return o.plan?.rows?.length?o.plan.rows:[{post:o.post,person:s.posts[o.post-1].person,time:'',start:0}]
+ return o.plan?.rows?.length?o.plan.rows:[{post:o.post,person:o.person||s.posts[o.post-1].person,time:'',start:0}]
 }
 function duration(o,r){return r.time==null||r.time===''?o.time:+r.time}
 function compatible(o,p){return p&&(o.tool==='Man'||(o.tool==='Tixeira'?p.scissors:o.tool===p.kind))}
@@ -493,7 +495,7 @@ function prepPlan(s,c,N,err){
  return rows.map((r,j)=>{
  const d=duration(o,r)
  if(!compatible(o,s.posts[r.post-1]))err('Op. '+(i+1)+' · P'+r.post+' non dispón de '+o.tool+'.')
- if((!Number.isInteger(r.person)||r.person<1||r.person>s.count)&&(o.plan||(s.posts[r.post-1]?.person>=1&&s.posts[r.post-1].person<=s.count)))err('Op. '+(i+1)+' · Revisa a persoa asignada.')
+ if((!Number.isInteger(r.person)||r.person<1||r.person>s.count)&&(o.plan||o.person||(s.posts[r.post-1]?.person>=1&&s.posts[r.post-1].person<=s.count)))err('Op. '+(i+1)+' · Revisa a persoa asignada.')
  if(!Number.isFinite(d)||d<0||!Number.isFinite(+r.start)||+r.start<0||o.plan&&o.plan.mode!=='D'&&!(+r.amount>=0))err('Op. '+(i+1)+' · Revisa tempos e cantidades.')
  return {...r,i,j,d,limit:q?q[j]:Infinity,used:0}
  })
@@ -939,7 +941,7 @@ function settings(){const s=state;const LG=window.LEGS??=$('legs');$('legsPark')
  const b3='<p class="info">Tocade un posto para editalo. Podedes engadir postos en calquera momento; «Desfixar» permite editar o taller do caso activo e os escenarios gardados conservan os seus postos.</p><div id="lock4"></div>'
   +s.posts.map((p,i)=>{const m=postMiss(s,p);return '<details class="pbox'+(m?' miss':'')+'" data-post-box="'+i+'" '+(openPost===i?'open':'')+'><summary><b class="pn">P'+(i+1)+'</b><span class="ct">'+esc(p.machine||'(sen nome)')+' · '+labels[p.loc]+'<small>'+(m?'<span class="pmiss">'+m+'</span>':esc(pn(p.person,s))+(p.scissors?' · tixeira':''))+'</small></span></summary><div class="station fields">'+'<label>Máquina / recurso<input data-post="'+i+'" data-f="machine" data-id="p'+i+'m" value="'+esc(p.machine)+'"></label><label>Tipo<select data-post="'+i+'" data-f="kind" data-id="p'+i+'k">'+options(KINDS,p.kind)+'</select></label>'
  +'<label>Localización fixa<select onchange="act(()=>{state.posts['+i+'].loc=+this.value;for(const k of Object.keys(state.measures))if(k.split(\'-\').map(Number).includes('+(i+1)+'))delete state.measures[k]})">'+labels.map((n,j)=>'<option value="'+j+'" '+(j===p.loc?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'
-  +'<label>Persoa<select data-post="'+i+'" data-f="person" data-id="p'+i+'p" class="'+(p.person&&p.person<=(s.count||0)?'':'falta')+'"><option value="0">— Escolle —</option>'+Array.from({length:Math.min(200,s.count||0)},(_,n)=>'<option value="'+(n+1)+'" '+(p.person===n+1?'selected':'')+'>'+esc(pn(n+1,s))+'</option>').join('')+'</select></label>'
+  +'<label>Persoa habitual<select data-post="'+i+'" data-f="person" data-id="p'+i+'p" class="'+(p.person&&p.person<=(s.count||0)?'':'falta')+'"><option value="0">— Escolle —</option>'+Array.from({length:Math.min(200,s.count||0)},(_,n)=>'<option value="'+(n+1)+'" '+(p.person===n+1?'selected':'')+'>'+esc(pn(n+1,s))+'</option>').join('')+'</select></label>'
   +'<label><span>Tixeira</span><input type="checkbox" data-post="'+i+'" data-f="scissors" data-id="p'+i+'s" '+(p.scissors?'checked':'')+'></label><button type="button" class="danger" '+(i!==s.posts.length-1?'hidden':'')+' onclick="deleteStation('+i+')">Eliminar P'+(i+1)+'</button>'+'</div></details>'}).join('')
   +'<button type="button" id="addPostBtn" class="addpost" onclick="addStation()">+ Engadir posto</button>';
  const b4='<div class="fields"><label>Custo de man de obra<select data-set="rateMode" data-id="s-rateMode"><option value="anual" '+(s.rateMode==='anual'?'selected':'')+'>Bruto anual</option><option value="hora" '+(s.rateMode==='hora'?'selected':'')+'>Prezo por hora</option></select></label>'
@@ -1092,9 +1094,9 @@ function draw(){const s=state,ops=s.ops,p=s.posts,c=calc(s);if(sel>ops.length)se
  $('legend').textContent='O posto non cambia o diagrama: vai escrito baixo cada operación. '+TYPES.map(t=>t+' '+ops.filter(o=>o.type===t).length).join(' · ')+' · Tempo total '+(c.work==null?'por medir':fmt(ops.reduce((a,o)=>a+(o.time??0),0))+' min');
  $('inspBody').innerHTML=active?'<h3><span class="chip">Op. '+sel+'</span> '+esc(active.name)+'</h3><p class="opmeta"><b>'+(active.time==null?'tempo por medir':fmt(active.time)+' min')+'</b> ('+esc(active.source.toLowerCase())+') · '+esc(active.tool)+' · '+esc(active.type)+(active.part?' · peza: '+esc(active.part):'')+' · '+(active.pred.length?'depende de op. '+active.pred.join(', '):'sen precedentes')+' · <b>'+postNames(s,active)+'</b></p>':'<p class="info">Sen operación seleccionada.</p>';
  $('selRow').hidden=!active||!!active.plan;$('assign').disabled=!active||!!active.plan;$('assign').innerHTML=p.map((v,i)=>{const okp=!active||compatible(active,v)||active.post===i+1;return '<option value="'+(i+1)+'" '+(active&&active.post===i+1?'selected':'')+(okp?'':' disabled')+'>P'+(i+1)+' · '+esc(v.machine||'(sen nome)')+' · '+labels[v.loc]+(okp?'':' · sen '+esc(active.tool))+'</option>'}).join('');
- $('assign').onchange=e=>{const to=+e.target.value;act(()=>{active.post=to},'Op. '+sel+' pasa a P'+to+'.')};
- if(active&&!active.plan){const pi=active.post-1;$('personLab').firstChild.textContent='Persoa en P'+active.post;$('assignP').innerHTML='<option value="0">Sen asignar</option>'+Array.from({length:Math.min(200,s.count||0)},(_,n)=>'<option value="'+(n+1)+'" '+(p[pi].person===n+1?'selected':'')+'>'+esc(pn(n+1))+'</option>').join('');
-  $('assignP').onchange=e=>{const v=+e.target.value,aff=ops.map((o,j)=>!o.plan&&o.post===pi+1?j+1:0).filter(Boolean);act(()=>{state.posts[pi].person=v},'P'+(pi+1)+' pasa a '+(v?pn(v):'ningunha persoa')+' (afecta a op. '+aff.join(', ')+').')}}
+ $('assign').onchange=e=>{const to=+e.target.value;act(()=>{active.post=to;active.person=0},'Op. '+sel+' pasa a P'+to+(s.posts[to-1].person?' · fai a persoa habitual, '+pn(s.posts[to-1].person):'')+'.')};
+ if(active&&!active.plan){const pi=active.post-1,hab=p[pi].person,cur=active.person||hab;$('personLab').firstChild.textContent='Persoa nesta op.';$('assignP').innerHTML='<option value="0">Sen asignar</option>'+Array.from({length:Math.min(200,s.count||0)},(_,n)=>'<option value="'+(n+1)+'" '+(cur===n+1?'selected':'')+'>'+esc(pn(n+1))+(hab===n+1?' (habitual de P'+(pi+1)+')':'')+'</option>').join('');
+  $('assignP').onchange=e=>{const v=+e.target.value;if(!hab&&v){act(()=>{state.posts[pi].person=v;active.person=0},pn(v)+' queda como persoa habitual de P'+(pi+1)+'.');return}act(()=>{active.person=v===hab?0:v},'Op. '+sel+': '+(v?'faina '+pn(v):'sen persoa')+(v===hab?' (a habitual de P'+(pi+1)+')':hab?' · a habitual de P'+(pi+1)+' segue sendo '+pn(hab):'')+'.')}}
  $('planNote').hidden=!active?.plan;if(active?.plan)$('planNote').innerHTML='<b>Repartida:</b> '+choices(s,active).map((r,j)=>'P'+r.post+' · '+(c.people?c.paths[sel-1][j].used+' ud':active.plan.mode==='D'?'dinámico':(r.amount??'')+(active.plan.mode==='P'?' %':' ud'))+(r.person?' ('+esc(pn(r.person))+')':'')).join(', ')+' · <button type="button" onclick="openBal()">Equilibrar op. '+sel+'</button>';
  $('effect').innerHTML=effectHTML(s,c);
  $('map').innerHTML=mapSVG(s,c,active?.post);
@@ -1234,11 +1236,22 @@ function exportCase(){const d=new Date(),stamp=d.getFullYear()+String(d.getMonth
  const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,1)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='ADORNA_'+slug+'_'+stamp+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status('Descargouse '+a.download+'.','fileStatus')}
 $('importFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let s;try{s=normalise(JSON.parse(await f.text()))}catch{return status('O ficheiro non é un caso de ADORNA válido. Non se cambiou nada.','fileStatus')}
  act(()=>{state=s;sel=s.ops.length?1:0;scaleMax=0;cmpMode='prev'},'Cargouse «'+s.caseName+'». Podes desfacelo.','fileStatus')});
+function openBulk(){const s=state;if(!s.ops.length)return;$('bulkErr').textContent='';
+ $('bulkList').innerHTML=s.ops.map((o,i)=>{const r=choices(s,o)[0];return '<label class="bk"><input type="checkbox" value="'+(i+1)+'" '+(i+1===sel?'checked':'')+(o.plan?' disabled':'')+'> <b>Op. '+(i+1)+'</b> '+esc(o.name)+' <small>· '+esc(o.tool)+' · '+(o.plan?'repartida en Equilibrar':'P'+o.post+' · '+(r.person?esc(pn(r.person)):'sen persoa'))+'</small></label>'}).join('');
+ $('bulkPost').innerHTML='<option value="">Sen cambiar</option>'+s.posts.map((p,i)=>'<option value="'+(i+1)+'">P'+(i+1)+' · '+esc(p.machine)+'</option>').join('');
+ $('bulkPerson').innerHTML='<option value="">Sen cambiar</option><option value="h">A habitual do posto</option>'+Array.from({length:Math.min(200,s.count||0)},(_,n)=>'<option value="'+(n+1)+'">'+esc(pn(n+1))+'</option>').join('');
+ $('bulkDlg').showModal()}
+function bulkAll(v){$('bulkList').querySelectorAll('input:not(:disabled)').forEach(x=>x.checked=v)}
+function applyBulk(){const s=state,ids=[...$('bulkList').querySelectorAll('input:checked')].map(x=>+x.value),P=$('bulkPost').value,W=$('bulkPerson').value;
+ if(!ids.length){$('bulkErr').textContent='Marca polo menos unha operación.';return}if(!P&&!W){$('bulkErr').textContent='Escolle un posto, unha persoa ou os dous.';return}
+ const to=+P,bad=P?ids.filter(i=>!compatible(s.ops[i-1],s.posts[to-1])):[];
+ if(bad.length){$('bulkErr').textContent='P'+to+' non ten '+[...new Set(bad.map(i=>s.ops[i-1].tool))].join(' nin ')+': '+(bad.length>1?'as op. ':'a op. ')+bad.join(', ')+(bad.length>1?' non poden ir alí.':' non pode ir alí.')+' Desmárcaa'+(bad.length>1?'s':'')+' ou escolle outro posto.';return}
+ act(()=>{ids.forEach(i=>{const o=state.ops[i-1];if(P){o.post=to;o.person=0}if(W){const h=state.posts[o.post-1].person;o.person=W==='h'||+W===h?0:+W}})},'Op. '+ids.join(', ')+(P?' → P'+to:'')+(W?(W==='h'?' · persoa habitual do posto':' · '+pn(+W)):'')+'.');$('bulkDlg').close()}
 function newCase(){keepAsk('un caso novo baleiro',()=>openCase(true))}
 function openExample(){keepAsk('a funda de exemplo',openExample0)}
 /* Aviso antes de substituír un caso con traballo: o navegador garda un só caso */
 let keepNext=null;
-function sig(x){return JSON.stringify({n:x.caseName,q:x.qty,m:x.minutes,c:x.count,o:x.ops.map(o=>[o.name,o.time,o.post,o.tool,o.plan||0,o.notes||'']),p:x.posts.map(p=>[p.machine,p.kind,p.loc,p.person,p.scissors]),k:(x.pieces||[]).map(p=>p.name),t:x.tests.length})}
+function sig(x){return JSON.stringify({n:x.caseName,q:x.qty,m:x.minutes,c:x.count,o:x.ops.map(o=>[o.name,o.time,o.post,o.tool,o.plan||0,o.notes||'',o.person||0]),p:x.posts.map(p=>[p.machine,p.kind,p.loc,p.person,p.scissors]),k:(x.pieces||[]).map(p=>p.name),t:x.tests.length})}
 function hasWork(){if(!state.ops.length&&!state.tests.length)return false;try{return sig(state)!==sig(normalise(initial()))}catch{return true}}
 function keepAsk(what,fn){if(!hasWork())return fn();keepNext=fn;$('caseDlg').open&&$('caseDlg').close();$('keepText').textContent='Este navegador garda un só caso. Se abres '+what+', «'+state.caseName+'» substitúese. Se queres conservalo, descárgao antes (.json) e poderás cargalo despois en Inicio.';$('keepDlg').showModal()}
 function keepGo(go,dl){const fn=keepNext;keepNext=null;$('keepDlg').close();if(!go||!fn)return;if(dl)exportCase();fn()}
