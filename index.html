@@ -192,6 +192,7 @@ dialog::backdrop{background:#0f2a3666}
 .seg{display:inline-flex;border:1px solid var(--accent);border-radius:7px;overflow:hidden}.seg button{border:0;border-radius:0;padding:4px 12px;color:var(--accent);background:var(--panel)}.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:700}
 .bandgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.bandgrid.bal{grid-template-columns:minmax(0,1fr) minmax(520px,48%)}
 #balanceTab{border:2px solid var(--act);border-radius:10px;background:var(--act-bg);margin:8px 0 0;padding:10px 12px}#balanceTab[hidden]{display:none}
+@media(max-width:1100px){.bandgrid.bal{grid-template-columns:minmax(0,1fr)}.bandgrid.bal #balanceTab{order:-1}}
 .balhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.balhead h3{margin:0;color:var(--act);font-size:16px}
 #simTab{border:0;padding:0;margin:8px 0 0;border-radius:0}
 .ghost{position:absolute;top:2px;bottom:2px;left:0;border:2px dashed var(--muted);border-radius:4px;pointer-events:none}
@@ -236,7 +237,7 @@ details.more{margin:8px 0}details.more summary{cursor:pointer;font-weight:650;co
 .pbox .station{border-top:1px solid var(--soft);margin:0;padding:10px 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));align-items:end}.pbox .station select,.pbox .station input:not([type=checkbox]){width:100%;min-height:40px}.pbox .station input[type=checkbox]{width:22px;height:22px}.pbox .station .danger{justify-self:start}.pbox .station>b{display:none}
 .addpost{display:block;width:100%;padding:11px;border-radius:10px;font-weight:600;margin-top:6px}.sum4{align-self:center}
 body.dark .cst{background:#1E3B2A;color:#9BD3AE}
-.exline{margin:0 0 10px;padding:6px 10px;background:var(--soft);border-radius:8px}
+.balbtn{margin-left:auto;font-weight:700;border:2px solid var(--act);color:var(--act);background:var(--act-bg);border-radius:8px;padding:6px 12px;min-height:36px}#balBtn[aria-expanded=true]{background:var(--act);color:var(--act-ink)}.balbtn:disabled{opacity:.5}.exline{margin:0 0 10px;padding:6px 10px;background:var(--soft);border-radius:8px}
 fieldset.names{border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:6px 10px}fieldset.names legend{font-weight:650}fieldset.names small{font-weight:400;color:var(--muted)}
 .appfoot{max-width:2200px;margin:14px auto 18px;padding:0 14px;font-size:12.5px;color:var(--muted)}
 /* v5 axustes de espazo */
@@ -289,7 +290,7 @@ fieldset.names{border:1px solid var(--line);border-radius:8px;margin:8px 0;paddi
   <p id="route" class="route"></p></div></article>
 </section>
 <section class="panel timeline" id="band">
- <div class="head"><span style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><h2>Tempos</h2><span class="seg" id="viewSeg"><button type="button" data-v="post" onclick="setView('post')">Carga por posto</button><button type="button" data-v="person" onclick="setView('person')">Carga por persoa</button><button type="button" data-v="sim" onclick="setView('sim')">Liña de tempo</button></span><small id="viewHint"></small></span><small id="limit" tabindex="0" data-tip="Limitante: o posto con máis minutos de traballo por unidade. A liña non pode ir máis rápida ca el. Obxectivo: o ritmo necesario para acabar a tempo."></small></div>
+ <div class="head"><span style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><h2>Tempos</h2><span class="seg" id="viewSeg"><button type="button" data-v="post" onclick="setView('post')">Carga por posto</button><button type="button" data-v="person" onclick="setView('person')">Carga por persoa</button><button type="button" data-v="sim" onclick="setView('sim')">Liña de tempo</button></span><small id="viewHint"></small></span><small id="limit" tabindex="0" data-tip="Limitante: o posto con máis minutos de traballo por unidade. A liña non pode ir máis rápida ca el. Obxectivo: o ritmo necesario para acabar a tempo."></small><button type="button" id="balBtn" class="balbtn" onclick="balOpen?closeBal():openBal()" aria-controls="balanceTab">Equilibrar</button></div>
  <div class="bandgrid" id="bandGrid"><div id="bandMain">
  <div id="vPost"><div id="tracks" class="tl"></div>
  <div class="key"><span><b></b>Operación</span><span id="keyA"><i></i><span id="keyALabel">Referencia</span></span><span><span class="ghostkey" style="display:inline-block;width:20px;height:11px;border:2px dashed var(--muted);vertical-align:middle;margin-right:4px"></span><span id="ghostLab">Carga de referencia</span></span><span><u></u>Ritmo obxectivo</span><span>Bloque descontinuo: tempo por medir</span></div></div>
@@ -826,7 +827,7 @@ function draw4(s,c){
  bt.innerHTML='<div class="balhead"><h3>Equilibrar · F'+sel+(s.ops[sel-1]?' · '+esc(s.ops[sel-1].name):'')+'</h3><button type="button" onclick="closeBal()" aria-label="Pechar Equilibrado">✕ Pechar</button></div>'+balUI(s,c)
  if(fi>=0)q()[fi]?.focus({preventScroll:true})
  const pend=c.block.filter(t=>t.startsWith('Completa o traslado')).length;$('t-config').textContent='Configuración'+(pend?' · '+pend+' pendente'+(pend>1?'s':''):'')
- showFixed(s)
+ showFixed(s);balLabel()
  $('simTab').innerHTML=timeline(c);if(c.people)tick4(0)
  $('casesTab').innerHTML=scenarios(s,c)
   const L=window.LEGS??=$('legs');L.innerHTML=trans(s,c);$('legsSlot')?.appendChild(L)
@@ -887,7 +888,8 @@ function setView(v,quiet){bandView=v;[['post','vPost'],['person','vPerson'],['si
  $('viewHint').textContent={post:'Carga media de cada posto por unidade',person:'Carga media de cada persoa por unidade, con desprazamentos',sim:'Minuto a minuto. A operación seleccionada vai en rosa'}[v]
  if(v==='sim'&&current4?.people)tick4(+$('pos4')?.value||0);if(!quiet)$('band').scrollIntoView({block:'nearest'})}
 function openBal(){balOpen=true;$('balanceTab').hidden=false;$('bandGrid').classList.add('bal');draw();$('band').scrollIntoView({block:'nearest'});$('balanceTab').querySelector('select')?.focus({preventScroll:true})}
-function closeBal(){balOpen=false;$('balanceTab').hidden=true;$('bandGrid').classList.remove('bal')}
+function closeBal(){balOpen=false;$('balanceTab').hidden=true;$('bandGrid').classList.remove('bal');balLabel()}
+function balLabel(){const B=$('balBtn');if(!B)return;const o=state.ops[sel-1];B.disabled=!o&&!balOpen;B.textContent=balOpen?'Pechar Equilibrado':o?'Equilibrar op. '+sel+' →':'Equilibrar (escolle unha operación)';B.setAttribute('aria-expanded',balOpen)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&balOpen&&!document.querySelector('dialog[open]'))closeBal()});
 function pieceRow(n='',q=''){const d=document.createElement('div');d.className='prow';d.dataset.old=n;d.innerHTML='<label>Peza<input class="pname" maxlength="30" value="'+esc(n)+'"></label><label>Cantidade<input class="pqty" type="number" min="1" step="1" inputmode="numeric" value="'+esc(q??'')+'"></label><button type="button" aria-label="Quitar a peza" onclick="this.parentNode.remove()">✕</button>';$('cPieces').append(d);if(!n)d.querySelector('input').focus()}
 function openCase(isNew=false){caseNew=isNew;const s=state;$('caseDlgTitle').textContent=isNew?'Novo caso':'Pedido';$('caseErr').textContent=''
