@@ -301,16 +301,15 @@ fieldset.names{border:1px solid var(--line);border-radius:8px;margin:8px 0;paddi
 <nav class="tabs" role="tablist" aria-label="Paneis">
  <button type="button" role="tab" id="t-start" aria-controls="startTab" onclick="openTab('start')">Inicio</button>
  <button type="button" role="tab" id="t-config" aria-controls="configTab" onclick="openTab('config')">Configuración</button>
- <button type="button" role="tab" id="t-legs" aria-controls="legsTab" onclick="openTab('legs')">Traslados</button>
- <button type="button" role="tab" id="t-metrics" aria-controls="metricsTab" onclick="openTab('metrics')">Tempos e custo</button>
+  <button type="button" role="tab" id="t-metrics" aria-controls="metricsTab" onclick="openTab('metrics')">Tempos e custo</button>
  <button type="button" role="tab" id="t-cases" aria-controls="casesTab" onclick="openTab('cases')">Escenarios</button>
  <button type="button" role="tab" id="t-resume" aria-controls="resumeTab" onclick="openTab('resume')">Resumo 3.3</button>
 </nav>
-<section class="tabpanel" role="tabpanel" id="startTab"><h2 class="bigq">Que queredes facer?</h2><div class="bigs"><button type="button" class="bigbtn" onclick="newCase()"><span class="bic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span><span><b>Empezar un caso novo</b><small>Pedido, pezas e persoas, nunha xanela</small></span></button><button type="button" class="bigbtn" onclick="openExample()"><span class="bic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4zM4 7l3-3h10l3 3"/></svg></span><span><b>Abrir a funda de exemplo</b><small>Un caso completo para ver como funciona</small></span></button><button type="button" class="bigbtn" onclick="$('importFile').click()"><span class="bic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M4 15v5h16v-5"/></svg></span><span><b>Cargar un caso gardado</b><small>O ficheiro .json que descargastes</small></span></button><button type="button" class="bigbtn" onclick="exportCase()"><span class="bic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 15v5h16v-5"/></svg></span><span><b>Descargar o caso</b><small>Para gardalo, entregalo ou seguir noutro equipo</small></span></button></div><input type="file" id="importFile" accept=".json,application/json" hidden><p class="info">Os cambios gárdanse só neste navegador. Para entregalos ou levalos a outro dispositivo, descargade o caso.<span id="startGuide"></span></p><details class="more"><summary>Máis opcións</summary><p>Engadide ou editade as operacións na lista superior. Escollede como pasan as pezas en <button type="button" onclick="openTab('legs')">Traslados</button> e mirade o reparto na <button type="button" onclick="setView('sim')">Liña de tempo</button>.</p><p><b>Probar coa funda:</b> gardade un escenario, movede a operación 4 do ferro á mesa e comparade os resultados. Os tempos e localizacións iniciais son exemplos.</p><button type="button" id="resetBtn" onclick="resetCase()">Restaurar caso inicial</button></details>
+<section class="tabpanel" role="tabpanel" id="startTab"><h2 class="bigq">Que queredes facer?</h2><div class="bigs"><button type="button" class="bigbtn" onclick="newCase()"><span class="bic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span><span><b>Empezar un caso novo</b><small>Pedido, pezas e persoas, nunha xanela</small></span></button><button type="button" class="bigbtn" onclick="openExample()"><span class="bic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4zM4 7l3-3h10l3 3"/></svg></span><span><b>Abrir a funda de exemplo</b><small>Un caso completo para ver como funciona</small></span></button><button type="button" class="bigbtn" onclick="$('importFile').click()"><span class="bic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M4 15v5h16v-5"/></svg></span><span><b>Cargar un caso gardado</b><small>O ficheiro .json que descargastes</small></span></button><button type="button" class="bigbtn" onclick="exportCase()"><span class="bic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 15v5h16v-5"/></svg></span><span><b>Descargar o caso</b><small>Para gardalo, entregalo ou seguir noutro equipo</small></span></button></div><input type="file" id="importFile" accept=".json,application/json" hidden><p class="info">Os cambios gárdanse só neste navegador. Para entregalos ou levalos a outro dispositivo, descargade o caso.<span id="startGuide"></span></p><details class="more"><summary>Máis opcións</summary><p>Engadide ou editade as operacións na lista superior. Escollede como pasan as pezas en <button type="button" onclick="openLegs()">Traslados</button> e mirade o reparto na <button type="button" onclick="setView('sim')">Liña de tempo</button>.</p><p><b>Probar coa funda:</b> gardade un escenario, movede a operación 4 do ferro á mesa e comparade os resultados. Os tempos e localizacións iniciais son exemplos.</p><button type="button" id="resetBtn" onclick="resetCase()">Restaurar caso inicial</button></details>
  <p id="fileStatus" class="status" role="status"></p></section>
 <section class="tabpanel" role="tabpanel" id="metricsTab" hidden><div id="metrics" class="metrics"></div><p class="info" id="missing"></p><small id="baseInfo"></small></section>
-<section class="tabpanel" role="tabpanel" id="configTab" hidden><p id="configStatus" class="status" role="status"></p><div id="settings"></div></section>
-<section class="tabpanel" role="tabpanel" id="legsTab" hidden><div id="legs"></div></section><section class="tabpanel" role="tabpanel" id="casesTab" hidden></section>
+<section class="tabpanel" role="tabpanel" id="configTab" hidden><p id="configStatus" class="status" role="status"></p><div id="settings"></div><div id="legsPark" hidden><div id="legs"></div></div></section>
+<section class="tabpanel" role="tabpanel" id="casesTab" hidden></section>
 <section class="tabpanel" role="tabpanel" id="resumeTab" hidden><div id="resume"></div><div class="tools"><button type="button" onclick="printResume()">Imprimir resumo</button></div></section>
 
 
@@ -826,11 +825,11 @@ function draw4(s,c){
  const bt=$('balanceTab'),q=()=>[...bt.querySelectorAll('select,input,button')],fi=q().indexOf(document.activeElement)
  bt.innerHTML='<div class="balhead"><h3>Equilibrar · F'+sel+(s.ops[sel-1]?' · '+esc(s.ops[sel-1].name):'')+'</h3><button type="button" onclick="closeBal()" aria-label="Pechar Equilibrado">✕ Pechar</button></div>'+balUI(s,c)
  if(fi>=0)q()[fi]?.focus({preventScroll:true})
- const pend=c.block.filter(t=>t.startsWith('Completa o traslado')).length;$('t-legs').textContent='Traslados'+(pend?' · '+pend+' pendente'+(pend>1?'s':''):'')
+ const pend=c.block.filter(t=>t.startsWith('Completa o traslado')).length;$('t-config').textContent='Configuración'+(pend?' · '+pend+' pendente'+(pend>1?'s':''):'')
  showFixed(s)
  $('simTab').innerHTML=timeline(c);if(c.people)tick4(0)
  $('casesTab').innerHTML=scenarios(s,c)
-  $('legs').innerHTML=trans(s,c)
+  const L=window.LEGS??=$('legs');L.innerHTML=trans(s,c);$('legsSlot')?.appendChild(L)
 }
 
 /* ---------- Estado, gardado e desfacer ---------- */
@@ -915,11 +914,11 @@ function saveCase(){const q=num($('cQty')),r=num($('cRes'))??0,m=num($('cMin')),
 const options=(items,current)=>items.map(x=>'<option '+(x===current?'selected':'')+'>'+esc(x)+'</option>').join('');
 function numeric(label,value,attrs,min=0,step='any'){return '<label>'+label+'<input type="number" inputmode="decimal" min="'+min+'" step="'+step+'" value="'+(value??'')+'" '+attrs+'></label>'}
 function num(el){return el.value===''?null:Number(el.value)}
-let openBoxes=new Set(),openPost=-1;
+let openBoxes=new Set(),openPost=-1,lastC=null;
 function cbox(n,key,title,sum,stat,body){const o=openBoxes.has(key);
  return '<details class="cbox'+(stat&&stat!=='ok'?' miss':'')+'" data-box="'+key+'" '+(o?'open':'')+'><summary><span class="cnum">'+n+'</span><span class="ct"><b>'+title+'</b><small>'+sum+'</small></span>'+(stat==='ok'?'<span class="cst">Feito</span>':stat?'<span class="cst miss">'+stat+'</span>':'')+'</summary><div class="cbody">'+body+'</div></details>'}
 function postMiss(s,p){return !p.machine.trim()?'Falta o nome':!(p.person&&p.person<=(s.count||0))?'Falta a persoa':''}
-function settings(){const s=state;
+function settings(){const s=state;const LG=window.LEGS??=$('legs');$('legsPark').appendChild(LG);const pend=(lastC?.block||[]).filter(t=>t.startsWith('Completa o traslado')).length;
  const named=(s.names||[]).slice(0,s.count||0).filter(x=>String(x||'').trim()).length;
  const misses=s.posts.map(p=>postMiss(s,p)).filter(Boolean).length,noPers=s.posts.filter(p=>!(p.person&&p.person<=(s.count||0))).length;
  const r=rateOf(s);
@@ -939,7 +938,8 @@ function settings(){const s=state;
   +cbox(2,'equipo','Equipo',(s.count||0)+' persoa'+(s.count===1?'':'s')+' · '+(named?named+' con nome':'sen nomes'),s.count?'ok':'Falta',b2)
   +cbox(3,'postos','Postos do taller',s.posts.length+' posto'+(s.posts.length===1?'':'s')+(noPers?' · '+noPers+' sen persoa':''),misses?'Falta'+(misses>1?'n ':' ')+misses:'ok',b3)
   +cbox(4,'custo','Custo da man de obra',r==null?'sen poñer':(s.rateMode==='anual'?String(Math.round(s.annual??0)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' € brutos · ':'')+fmt(Math.round(r*100)/100)+' €/h',r==null?'Falta':'ok',b4)
-  +cbox(5,'axustes','Axustes avanzados','Velocidade '+(s.speed==null?'?':fmt(s.speed))+' m/min · espera '+(s.wait==null?'?':fmt(s.wait)),'',b5)}
+  +cbox(5,'traslados','Traslados',esc(s.flow)+(s.flow==='Mixto'?'':' · '+(+s.driver===0?'quen remata':+s.driver===-1?'quen recibe':'leva '+pn(+s.driver,s)))+(pend?' · '+pend+' sen completar':''),pend?'Falta'+(pend>1?'n ':' ')+pend:'ok','<div id="legsSlot"></div>')
+  +cbox(6,'axustes','Axustes avanzados','Velocidade '+(s.speed==null?'?':fmt(s.speed))+' m/min · espera '+(s.wait==null?'?':fmt(s.wait)),'',b5)}
 $('settings').addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.box){d.open?openBoxes.add(d.dataset.box):openBoxes.delete(d.dataset.box)}else if(d.dataset?.postBox!=null){const i=+d.dataset.postBox;if(d.open){openPost=i;$('settings').querySelectorAll('details.pbox[open]').forEach(x=>{if(x!==d)x.open=false})}else if(openPost===i)openPost=-1}},true);
 $('settings').addEventListener('change',e=>{const t=e.target;if(t.type==='number'&&!t.reportValidity())return;
  if(t.dataset.name!=null){const i=+t.dataset.name,v=t.value.trim().slice(0,30);act(()=>{state.names[i]=v},v?'Persoa '+(i+1)+' chámase agora '+v+'.':'Persoa '+(i+1)+' sen nome.','configStatus');return}
@@ -963,7 +963,7 @@ function deleteStation(i){if(i<state.fixedCount||i!==state.posts.length-1)return
  if(used.length)return status('P'+(i+1)+' ten operacións asignadas ('+used.join(', ')+'). Cámbiaas de posto antes de eliminalo.','configStatus');
  act(()=>{state.posts.splice(i,1);state.ops.forEach(o=>{if(o.post>i+1)o.post--});const m={};for(const [k,v] of Object.entries(state.measures)){let [a,b]=k.split('-').map(Number);if(a===i+1||b===i+1)continue;if(a>i+1)a--;if(b>i+1)b--;m[a+'-'+b]=v}state.measures=m;
   if(state.base){state.base.loads.splice(i,1)}},'Eliminouse o posto. Podes desfacelo.','configStatus')}
-$('legs').addEventListener('change',e=>{const t=e.target;if(!t.dataset.pair||!t.reportValidity())return;act(()=>{(state.measures[t.dataset.pair]??={})[t.dataset.k]=num(t)})});
+(window.LEGS??=$('legs')).addEventListener('change',e=>{const t=e.target;if(!t.dataset.pair||!t.reportValidity())return;act(()=>{(state.measures[t.dataset.pair]??={})[t.dataset.k]=num(t)})});
 
 /* ---------- Fases: mover, eliminar ---------- */
 function remap(fn){state.ops.forEach((o,i)=>{o.pred=[...new Set(o.pred.flatMap(fn))].filter(n=>n>=1&&n<i+1).sort((a,b)=>a-b)})}
@@ -976,9 +976,10 @@ function deleteOp(){const d=sel,name=state.ops[d-1]?.name;if(!d)return;$('editor
 function wrap(t,n){const lines=[''];for(const w of String(t).split(/\s+/).filter(Boolean)){const c=lines[lines.length-1];if(!c)lines[lines.length-1]=w;else if((c+' '+w).length<=n)lines[lines.length-1]=c+' '+w;else lines.push(w)}if(lines.length>2){lines.length=2;lines[1]=lines[1].slice(0,n-1)+'…'}return lines}
 function keepFocus(container,render){const a=document.activeElement,id=a&&container.contains(a)?a.dataset.id:null;container.innerHTML=render();if(id){const el=container.querySelector('[data-id="'+id+'"]');if(el)el.focus({preventScroll:true})}}
 /* ---------- Pestanas e tema ---------- */
-const TABS=['start','config','legs','metrics','resume','cases'];let tab='start';
+const TABS=['start','config','metrics','resume','cases'];let tab='start';
 function jumpAlerts(){const p=$('pInsp');if(!p.classList.contains('mopen')&&getComputedStyle($('mToggle')).display!=='none')toggleInsp();const a=document.querySelector('#pInsp .alerts');a.scrollIntoView({block:'nearest',behavior:'smooth'});a.classList.add('flash');setTimeout(()=>a.classList.remove('flash'),1600)}
-function openPostBox(i){openBoxes.add('postos');openPost=i;keepFocus($('settings'),settings);draw4(state,calc(state))}
+function openPostBox(i){openBoxes.add('postos');openPost=i;const c=calc(state);lastC=c;keepFocus($('settings'),settings);draw4(state,c)}
+function openLegs(){openBoxes.add('traslados');openTab('config');const c=calc(state);lastC=c;keepFocus($('settings'),settings);draw4(state,c);setTimeout(()=>$('settings').querySelector('details[data-box=traslados]')?.scrollIntoView({block:'start',behavior:'smooth'}),60)}
 function goPersons(){const i=state.posts.findIndex(p=>!(p.person&&p.person<=(state.count||0)));openTab('config');openPostBox(i);setTimeout(()=>{const e=$('settings').querySelector('select.falta');if(e){e.scrollIntoView({block:'center'});e.focus()}},50)}
 function openTab(t){tab=t;TABS.forEach(k=>{$(k+'Tab').hidden=k!==t;$('t-'+k).setAttribute('aria-selected',k===t)});$(t+'Tab').scrollIntoView({block:'nearest',behavior:'smooth'})}
 function openConfig(){openTab('config')}
@@ -1105,7 +1106,7 @@ function draw(){const s=state,ops=s.ops,p=s.posts,c=calc(s);if(sel>ops.length)se
  const al=li(c.block,'lv-block','Bloquea:')+li(c.data,'lv-data','Aviso:')+li(c.info,'lv-info','Info:');
  $('alertJump').innerHTML=c.block.length?'<button type="button" class="alertjump" onclick="jumpAlerts()">'+LOCK+' '+c.block.length+(c.block.length>1?' avisos bloquean':' aviso bloquea')+' o cálculo · Ver avisos ↓</button>':'';
  $('alerts').innerHTML=(startNotice?'<p class="notice">'+esc(startNotice)+'</p>':'')+(al?'<ul>'+al+'</ul>':'<p class="info">Sen incidencias nos datos introducidos.</p>');
- keepFocus($('settings'),settings);
+ lastC=c;keepFocus($('settings'),settings);
 draw4(s,c);
 
 
