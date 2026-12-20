@@ -70,6 +70,7 @@ code{font-family:ui-monospace,monospace}
 .insp dt{color:var(--muted);font-size:12.5px;padding-top:1px}.insp dd{margin:0;font-weight:600;overflow-wrap:break-word;hyphens:auto;min-width:0}
 .insp h3{margin:2px 0 0;font-size:17px}
 .alerts.flash{outline:3px solid var(--act);outline-offset:2px}
+#newPiece[hidden]{display:none}fieldset.pieces{margin:10px 0;border:1px solid var(--soft);border-radius:8px;padding:6px 12px 10px}fieldset.pieces legend{font-weight:700}.prow{display:flex;gap:8px;align-items:end;margin-bottom:6px}.prow label:first-child{flex:1}.prow label:nth-child(2){width:96px}
 select.falta{border:2px solid var(--act);background:var(--act-bg)}
 #alertJump{position:sticky;top:0;z-index:2;background:var(--act-bg)}
 .alertjump{display:block;width:100%;margin:6px 0;background:var(--act-bg);text-align:left;border-color:var(--act);color:var(--act);font-weight:600}
@@ -305,6 +306,7 @@ fieldset.names{border:1px solid var(--line);border-radius:8px;margin:8px 0;paddi
 <div id="printArea"></div><div id="tip" role="tooltip" hidden></div>
 <dialog id="caseDlg" aria-labelledby="caseDlgTitle"><form method="dialog" novalidate><h2 id="caseDlgTitle">Pedido</h2><p class="info" id="caseInfo"></p>
 <div class="g2"><label>Adorno / modelo<input id="cName" autocomplete="off"></label><label>Pedido (unidades)<input id="cQty" type="number" min="1" step="1" inputmode="numeric"></label><label>Reserva (unidades)<input id="cRes" type="number" min="0" step="1" inputmode="numeric"></label><label>Tempo dispoñible (min)<input id="cMin" type="number" min="0" step="any" inputmode="decimal"></label><label>Persoas<input id="cCount" type="number" min="1" max="200" step="1" inputmode="numeric"></label></div>
+<fieldset class="pieces"><legend>Pezas do modelo</legend><p class="info">Escribide cada peza unha vez, coa cantidade que leva unha unidade (ex.: Dianteiro · 2).</p><div id="cPieces"></div><button type="button" onclick="pieceRow()">+ Engadir peza</button></fieldset>
 <p id="caseErr" role="alert" class="notice"></p>
 <div class="actions"><button type="button" onclick="openExample()" style="margin-right:auto">Abrir a funda de exemplo</button><button type="button" onclick="$('caseDlg').close()">Cancelar</button><button type="button" class="primary" onclick="saveCase()">Gardar</button></div></form></dialog>
 <dialog id="keepDlg" aria-labelledby="keepTitle"><form method="dialog"><h2 id="keepTitle">Gardar o caso actual?</h2><p id="keepText"></p><div class="actions"><button type="button" onclick="keepGo(false)">Cancelar</button><button type="button" onclick="keepGo(true,false)">Continuar sen descargar</button><button type="button" class="primary" onclick="keepGo(true,true)">Descargar e continuar</button></div></form></dialog>
@@ -327,7 +329,7 @@ fieldset.names{border:1px solid var(--line);border-radius:8px;margin:8px 0;paddi
 'use strict';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const APP={version:'5.4',updated:'19/12/2026',contact:'abastero@edu.xunta.gal',form:'https://docs.google.com/forms/d/e/1FAIpQLSfdek4R9DUVirdKtHQWIzqhOPScrasoj1FnzGBNtMj6nE3J4g/viewform',guide:'miniguia-alumnado.pdf'}; // form: formulario de suxestións (Google Forms, anónimo); guide: miniguía en PDF (mesmo cartafol en GitHub Pages)
+const APP={version:'5.4',updated:'20/12/2026',contact:'abastero@edu.xunta.gal',form:'https://docs.google.com/forms/d/e/1FAIpQLSfdek4R9DUVirdKtHQWIzqhOPScrasoj1FnzGBNtMj6nE3J4g/viewform',guide:'miniguia-alumnado.pdf'}; // form: formulario de suxestións (Google Forms, anónimo); guide: miniguía en PDF (mesmo cartafol en GitHub Pages)
 function pn(n,s){s=s||state;const v=String(s?.names?.[n-1]??'').trim();return v||'Persoa '+n}
 const fmt=n=>n==null?'por medir':String(Math.round(n*1000)/1000).replace('.',',');
 const f1=v=>v==null||!Number.isFinite(v)?'—':(Math.round(v*10)/10).toFixed(1).replace('.',',')
@@ -349,11 +351,11 @@ function initial(){
  const s={v:2,caseName:'Funda triangular',
   ops:names.map((name,i)=>({name,time:times[i],tool:tools[i],type:i===9?'Combinada':'Operación',source:'Estimación',pred:i===3?[3]:i===4?[4]:[],part:i===0?'Tiras':i===3?'Triángulo A':i===4?'Triángulo B':'',post:base[i]})),
   posts:['Plana 1','Ferro','Plana 2','Mesa'].map((machine,i)=>({machine,kind:['Plana','Ferro','Plana','Mesa'][i],person:i+1,x:[22,74,74,22][i],y:[25,25,75,75][i],scissors:[2,3].includes(i)})),
-  qty:20,minutes:120,count:4,speed:60,rate:null,rateMode:'anual',annual:ANNUAL_DEFAULT,hours:HOURS_DEFAULT,wait:0,measures:{},base:null};
+  qty:20,minutes:120,count:4,speed:60,rate:null,rateMode:'anual',annual:ANNUAL_DEFAULT,hours:HOURS_DEFAULT,wait:0,measures:{},base:null,pieces:[{name:'Tiras',qty:2,cut:''},{name:'Triángulo A',qty:1,cut:''},{name:'Triángulo B',qty:1,cut:''}]};
  s.base=snapshot(s,'Reparto da teoría 3.3');
  return s;
 }
-function emptyCase(){return {v:2,caseName:'Novo adorno',ops:[],posts:[{machine:'Plana 1',kind:'Plana',person:1,x:20,y:50,scissors:false}],qty:null,minutes:null,count:null,speed:60,rate:null,rateMode:'anual',annual:ANNUAL_DEFAULT,hours:HOURS_DEFAULT,wait:0,measures:{},base:null}}
+function emptyCase(){return {v:2,caseName:'Novo adorno',ops:[],posts:[{machine:'Plana 1',kind:'Plana',person:1,x:20,y:50,scissors:false}],qty:null,minutes:null,count:null,speed:60,rate:null,rateMode:'anual',annual:ANNUAL_DEFAULT,hours:HOURS_DEFAULT,wait:0,measures:{},base:null,pieces:[]}}
 
 /* ---------- Validación dos datos gardados ou cargados ---------- */
 function normalise(r){
@@ -386,7 +388,7 @@ function basic(s){
   const t=m.min??(m.m!=null&&s.speed?m.m/s.speed:null);legs.push({from:i,to:i+1,a,b,pair,k:seen[pair]-1,back:b<a,t})}});
  let travel=ops.length?0:null;const move=posts.map(()=>0);
  for(const l of legs){if(l.t==null){travel=null;move[l.a-1]=null}else{if(travel!=null)travel+=l.t;if(move[l.a-1]!=null)move[l.a-1]+=l.t}}
- const block=[],data=[],info=[],persons=new Map(),machines=new Set(),noPerson=[];
+ const block=[],data=[],info=[],persons=new Map(),machines=new Set(),noPerson=[],pieceDup=[];
  posts.forEach((v,i)=>{const used=ops.some(o=>choices(s,o).some(r=>r.post===i+1));
   if(!v.machine)(used?block:info).push('P'+(i+1)+' sen máquina ou recurso.');
   else if(machines.has(v.machine.toLowerCase()))block.push('Máquina duplicada: '+v.machine+'.');
@@ -397,6 +399,9 @@ function basic(s){
   const p=prev??{w:0,t:0,posts:[]};
   persons.set(v.person,{w:p.w==null||loads[i]==null?null:p.w+loads[i],t:p.t==null||move[i]==null?null:p.t+move[i],posts:[...p.posts,i+1]})});
 
+ if(ops.length){const pcs=s.pieces||[],seenP={};ops.forEach((o,i)=>{const k=pieceKey(o.part);if(k)(seenP[k]??=[]).push(i+1)});
+  Object.entries(seenP).forEach(([k,l])=>{if(l.length>1)pieceDup.push('«'+ops[l[0]-1].part.trim()+'» entra en '+l.length+' operacións (op. '+l.join(', ')+'). Unha peza só entra unha vez: deixa a entrada só na primeira.')});
+  const unused=pcs.filter(p=>!seenP[pieceKey(p.name)]).map(p=>p.name);if(unused.length)info.push((unused.length>1?'Pezas que non entran en ningunha operación: ':'Peza que non entra en ningunha operación: ')+unused.join(', ')+'.')}
  if(noPerson.length)block.unshift(noPerson.length>1?noPerson.slice(0,-1).join(', ')+' e '+noPerson.at(-1)+' non teñen persoa.':noPerson[0]+' non ten persoa.')
  const conflict=block.length>0;
  if(!ops.length)data.push('Engade a primeira operación.');
@@ -418,11 +423,16 @@ function basic(s){
 
 
  const rate=rateOf(s),max=work==null?null:Math.max(...loads); const route=ops.length?['P'+ops[0].post,...legs.map(l=>'P'+l.b)].join(' → '):'';
- return {rate,loads,work,target,legs,persons,block,data,info,conflict,max,route};
+ return {rate,loads,work,target,legs,persons,block,data,info,conflict,max,route,pieceDup};
 }
 function snapshot(s,label){const c=calc(s);return {label,loads:c.loads,changes:c.legs.length,backs:c.backs,route:c.route}}
 const places=[{"x":25.5,"y":24.0,"n":"S01"},{"x":52.5,"y":24.0,"n":"S02"},{"x":79.5,"y":24.0,"n":"S03"},{"x":131.0,"y":27.0,"n":"APOIO"},{"x":32.5,"y":77.5,"n":"S4"},{"x":62.5,"y":77.5,"n":"S5"},{"x":32.5,"y":102.5,"n":"S6"},{"x":62.5,"y":102.5,"n":"S7"},{"x":32.5,"y":127.5,"n":"S8"},{"x":62.5,"y":127.5,"n":"S9"},{"x":32.5,"y":152.5,"n":"S10"},{"x":62.5,"y":152.5,"n":"S11"},{"x":21.5,"y":186.0,"n":"S12"},{"x":54.5,"y":186.0,"n":"S13"},{"x":128.5,"y":82.0,"n":"OW1"},{"x":128.5,"y":107.0,"n":"OW2"},{"x":128.5,"y":132.0,"n":"OW3"},{"x":128.5,"y":157.0,"n":"OW4"},{"x":128.5,"y":182.0,"n":"OW5"},{"x":170.5,"y":109.5,"n":"MESA"},{"x":209.5,"y":109.5,"n":"MESA"},{"x":190.0,"y":210.5,"n":"MESA"},{"x":190.0,"y":292.5,"n":"MESA"},{"x":190.0,"y":372.0,"n":"MESA"},{"x":190.0,"y":424.0,"n":"CARRO / APOIO"},{"x":73.0,"y":266.5,"n":"P5"},{"x":100.0,"y":266.5,"n":"P6"},{"x":127.0,"y":266.5,"n":"P7"},{"x":73.0,"y":294.5,"n":"P10"},{"x":100.0,"y":294.5,"n":"P11"},{"x":127.0,"y":294.5,"n":"P12"},{"x":73.0,"y":322.5,"n":"P13"},{"x":100.0,"y":322.5,"n":"P14"},{"x":127.0,"y":322.5,"n":"P15"},{"x":73.0,"y":350.5,"n":"P17"},{"x":100.0,"y":350.5,"n":"P18"},{"x":127.0,"y":350.5,"n":"P19"},{"x":73.0,"y":378.5,"n":"P22"},{"x":100.0,"y":378.5,"n":"P23"},{"x":127.0,"y":378.5,"n":"P24"},{"x":73.0,"y":406.5,"n":"S19"},{"x":100.0,"y":406.5,"n":"S20"},{"x":127.0,"y":406.5,"n":"S21"},{"x":-15.5,"y":245.5,"n":"P01"},{"x":14.5,"y":245.5,"n":"P02"},{"x":-15.5,"y":277.5,"n":"P03"},{"x":14.5,"y":277.5,"n":"P04"},{"x":-15.5,"y":309.5,"n":"P08"},{"x":14.5,"y":309.5,"n":"P09"},{"x":-15.5,"y":341.5,"n":"AUX"},{"x":14.5,"y":341.5,"n":"AUX"},{"x":-15.5,"y":373.5,"n":"P20"},{"x":14.5,"y":373.5,"n":"P21"},{"x":-15.5,"y":405.5,"n":"AUX"},{"x":14.5,"y":405.5,"n":"P29"},{"x":79.5,"y":228.0,"n":"AUX"},{"x":107.5,"y":228.0,"n":"AUX"},{"x":135.5,"y":228.0,"n":"S14"},{"x":-54.5,"y":299.0,"n":"S15"},{"x":-54.5,"y":333.0,"n":"S16"},{"x":-54.5,"y":367.0,"n":"S17"},{"x":-54.5,"y":401.0,"n":"S18"},{"x":-51.0,"y":206.5,"n":"PASADA"},{"x":-79.5,"y":103.5,"n":"AUX"},{"x":-52.5,"y":68.5,"n":"AUX"}];
 
+/* Pezas do modelo: cada peza unha vez, coa cantidade por unidade. Os casos antigos sácanas das entradas de peza. */
+function pieceKey(n){return String(n||'').trim().toLowerCase()}
+function normPieces(src,ops){const out=[],seen=new Set();const add=(n,q,c)=>{n=String(n??'').trim().slice(0,30);const k=pieceKey(n);if(!n||seen.has(k))return;seen.add(k);const qq=Number(q);out.push({name:n,qty:Number.isInteger(qq)&&qq>0?qq:null,cut:String(c??'').slice(0,80)})};
+ if(Array.isArray(src))src.forEach(p=>add(p?.name,p?.qty,p?.cut));(ops||[]).forEach(o=>add(o.part,null,''));return out}
+function pieceUse(s,name,skip){const k=pieceKey(name);return s.ops.findIndex((o,i)=>i!==skip&&pieceKey(o.part)===k)}
 function upgrade(s,r=s){
  const old=r.v!==4
  s.v=4;s.deliv??={};s.deliv.reserve??='0'
@@ -430,6 +440,7 @@ function upgrade(s,r=s){
  s.size=r.size??5;s.driver=r.driver??0;s.tests=Array.isArray(r.tests)?r.tests:[]
  s.real=r.real&&typeof r.real==='object'?r.real:{}
  s.names=Array.isArray(r.names)?r.names.map(x=>String(x??'').slice(0,30)):[]
+ s.pieces=normPieces(r.pieces,s.ops)
  s.posts.forEach((p,i)=>{const a=r.posts[i].loc;p.loc=Number.isInteger(a)&&places[a]?a:Math.min([25,62,26,19][i]??i,places.length-1)})
  s.ops.forEach((o,i)=>{o.uid=String(r.ops[i].uid||'f'+i);o.send=r.ops[i].send||{}})
  s.fixedCount=Number.isInteger(r.fixedCount)?Math.min(s.posts.length,Math.max(0,r.fixedCount)):(r.locked||s.tests.length?s.posts.length:0)
@@ -630,7 +641,7 @@ function rule(s,l){
 function calc(s){
  upgrade(s)
  const c=basic(s),N=total(s),posts=s.posts,ops=s.ops
- c.data=[];c.first=c.lot=c.cycle=c.cycleMin=c.costPaid=c.costWork=c.full=c.travel=null
+ c.data=[...(c.pieceDup||[])];c.first=c.lot=c.cycle=c.cycleMin=c.costPaid=c.costWork=c.full=c.travel=null
  c.target=s.minutes&&N?s.minutes/N:null;c.postsMin=c.target?c.work/c.target:null
  c.persons.forEach(p=>p.t=null)
  const err=t=>c.block.push(t)
@@ -867,19 +878,24 @@ function setView(v,quiet){bandView=v;[['post','vPost'],['person','vPerson'],['si
 function openBal(){balOpen=true;$('balanceTab').hidden=false;$('bandGrid').classList.add('bal');draw();$('band').scrollIntoView({block:'nearest'});$('balanceTab').querySelector('select')?.focus({preventScroll:true})}
 function closeBal(){balOpen=false;$('balanceTab').hidden=true;$('bandGrid').classList.remove('bal')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&balOpen&&!document.querySelector('dialog[open]'))closeBal()});
+function pieceRow(n='',q=''){const d=document.createElement('div');d.className='prow';d.dataset.old=n;d.innerHTML='<label>Peza<input class="pname" maxlength="30" value="'+esc(n)+'"></label><label>Cantidade<input class="pqty" type="number" min="1" step="1" inputmode="numeric" value="'+esc(q??'')+'"></label><button type="button" aria-label="Quitar a peza" onclick="this.parentNode.remove()">✕</button>';$('cPieces').append(d);if(!n)d.querySelector('input').focus()}
 function openCase(isNew=false){caseNew=isNew;const s=state;$('caseDlgTitle').textContent=isNew?'Novo caso':'Pedido';$('caseErr').textContent=''
  $('caseInfo').textContent=isNew?'Empezas un caso baleiro: só queda P1. Despois engade as operacións. Podes desfacelo co botón Desfacer.':'Cambia o pedido sen saír da mesa. Os cambios pódense desfacer.'
  $('cName').value=isNew?'Novo adorno':s.caseName;$('cQty').value=isNew?'':s.qty??'';$('cRes').value=isNew?0:s.deliv?.reserve??0;$('cMin').value=isNew?'':s.minutes??'';$('cCount').value=isNew?'':s.count??''
+ $('cPieces').innerHTML='';if(!isNew)(s.pieces||[]).forEach(p=>pieceRow(p.name,p.qty??''));if(!$('cPieces').children.length)pieceRow('','')
  $('caseDlg').showModal();(isNew?$('cName'):$('cQty')).focus()}
 function saveCase(){const q=num($('cQty')),r=num($('cRes'))??0,m=num($('cMin')),n=num($('cCount')),name=$('cName').value.trim()||'Sen nome'
- const bad=(id,t)=>{$('caseErr').textContent=t;$(id).setAttribute('aria-invalid','true');$(id).focus();return false}
+ const bad=(id,t,el)=>{el=el||$(id);$('caseErr').textContent=t;el.setAttribute('aria-invalid','true');el.focus();return false}
  ;['cQty','cRes','cMin','cCount'].forEach(id=>$(id).removeAttribute('aria-invalid'))
  if(!Number.isInteger(q)||q<1)return bad('cQty','O pedido ten que ser un número enteiro de unidades (1 ou máis).')
  if(!Number.isInteger(r)||r<0)return bad('cRes','A reserva ten que ser un número enteiro (0 ou máis).')
  if(!(m>0))return bad('cMin','Indica os minutos dispoñibles.')
  if(!Number.isInteger(n)||n<1||n>200)return bad('cCount','Indica entre 1 e 200 persoas.')
+ const rows=[...$('cPieces').querySelectorAll('.prow')].map(d=>({old:d.dataset.old,name:d.querySelector('.pname').value.trim(),q:d.querySelector('.pqty').value.trim(),el:d.querySelector('.pname')})).filter(x=>x.name),keys=new Set()
+ for(const x of rows){const k=pieceKey(x.name);if(keys.has(k))return bad(null,'A peza «'+x.name+'» está repetida. Escribídea unha soa vez e poñede a cantidade.',x.el);keys.add(k);if(x.q!==''&&!(Number.isInteger(+x.q)&&+x.q>0))return bad(null,'A cantidade de «'+x.name+'» ten que ser un número enteiro (1 ou máis).',x.el)}
  const isNew=caseNew;$('caseDlg').close()
- freshCase=isNew;act(()=>{if(isNew){state=upgrade(emptyCase());sel=0;scaleMax=0;cmpMode='prev'}state.caseName=name;state.qty=q;state.deliv??={};state.deliv.reserve=String(r);state.minutes=m;state.count=n},
+ freshCase=isNew;act(()=>{if(isNew){state=upgrade(emptyCase());sel=0;scaleMax=0;cmpMode='prev'}{const old=state.pieces||[],kept=new Set();state.pieces=rows.map(x=>{const o=old.find(p=>pieceKey(p.name)===pieceKey(x.old||x.name));if(o&&x.old&&pieceKey(x.old)!==pieceKey(x.name))state.ops.forEach(op=>{if(pieceKey(op.part)===pieceKey(x.old))op.part=x.name});if(o)kept.add(pieceKey(o.name));return {name:x.name,qty:x.q===''?null:+x.q,cut:o?.cut||''}});old.forEach(p=>{if(!kept.has(pieceKey(p.name)))state.ops.forEach(op=>{if(pieceKey(op.part)===pieceKey(p.name))op.part=''})})}
+ state.caseName=name;state.qty=q;state.deliv??={};state.deliv.reserve=String(r);state.minutes=m;state.count=n},
   isNew?'Caso novo «'+name+'»: '+(q+r)+' unidades, '+m+' min, '+n+' persoas.':'Pedido: '+q+' + '+r+' de reserva · '+m+' min · '+n+' persoas.')
  if(isNew&&!state.ops.length)edit(true)}
 
@@ -1080,7 +1096,7 @@ function printResume(){$('printArea').innerHTML='<h2>'+esc(state.caseName)+' · 
 /* ---------- Entregables en PDF (impresión do navegador, sen bibliotecas) ---------- */
 function pdfFill(){const s=state,d=s.deliv||{},pick=[...document.querySelectorAll('.pdfE')].filter(x=>x.checked).map(x=>x.value),out=[];
  const f=([k,label,,rows])=>'<label>'+label+(rows?'<textarea rows="'+rows+'" data-dv="'+k+'">'+esc(d[k]||'')+'</textarea>':'<input data-dv="'+k+'" value="'+esc(d[k]||'')+'"'+(k==='reserve'?' type="number" min="0" inputmode="numeric"':'')+'>')+'</label>';
- if(pick.includes('31'))out.push('<fieldset><legend>E3.1 Lista de fases</legend>'+f(DELIV[0])+'<p class="hint">Na lista de operacións vai só a operación básica. Aquí escribides os detalles: medidas, lados e coidados. Ex.: «a 0,7 cm do canto, só por dous lados». As caixas en rosa están baleiras.</p><div class="oprow"><b>Operación</b><b>Puntada</b><b>Esquema</b><b>Observacións</b></div>'
+ if(pick.includes('31'))out.push('<fieldset><legend>E3.1 Lista de fases</legend>'+(s.pieces?.length?'<p class="hint">Pezas do modelo (cámbianse en ✎ Pedido). Aquí só as medidas de corte, coa marxe incluída.</p>'+s.pieces.map((p,i)=>'<label>'+esc(p.name)+(p.qty?' ×'+p.qty:'')+' · medidas de corte<input data-pc="'+i+'" maxlength="80" placeholder="Ex.: 30 × 22 cm, marxe 1 cm" value="'+esc(p.cut||'')+'"></label>').join(''):f(DELIV[0]))+'<p class="hint">Na lista de operacións vai só a operación básica. Aquí escribides os detalles: medidas, lados e coidados. Ex.: «a 0,7 cm do canto, só por dous lados». As caixas en rosa están baleiras.</p><div class="oprow"><b>Operación</b><b>Puntada</b><b>Esquema</b><b>Observacións</b></div>'
   +s.ops.map((o,i)=>'<div class="oprow"><span>'+(i+1)+' · '+esc(o.name)+'</span><input aria-label="Puntada op. '+(i+1)+'" data-op="'+i+'" data-k="stitch" value="'+esc(o.stitch||'')+'"><span class="esq">en branco · á man</span><textarea rows="2" class="obsbox" aria-label="Observacións op. '+(i+1)+'" placeholder="Ex.: a 0,7 cm do canto, só por dous lados" data-op="'+i+'" data-k="notes">'+esc(o.notes||'')+'</textarea></div>').join('')
   +DELIV.slice(1,4).map(f).join('')+'</fieldset>');
  if(pick.includes('33')){const c=calc(s),over=c.target&&c.max!=null&&c.max>c.target?c.loads.map((n,i)=>n>c.target?'P'+(i+1)+' ('+fmt(n)+' min)':'').filter(Boolean):[];
@@ -1090,6 +1106,7 @@ function pdfFill(){const s=state,d=s.deliv||{},pick=[...document.querySelectorAl
  $('pdfFill').innerHTML=out.join('')||'<p class="info">Marca algún entregable.</p>'}
 function readFill(){const s=state;s.deliv??={};
  $('pdfFill').querySelectorAll('[data-dv]').forEach(e=>s.deliv[e.dataset.dv]=e.value.trim());
+ $('pdfFill').querySelectorAll('[data-pc]').forEach(e=>{const p=s.pieces[+e.dataset.pc];if(p)p.cut=e.value.trim()});
  $('pdfFill').querySelectorAll('[data-op]').forEach(e=>{const o=s.ops[+e.dataset.op];if(o)o[e.dataset.k]=e.value.trim()});
  $('pdfFill').querySelectorAll('[data-reg]').forEach(e=>{const p=s.posts[+e.dataset.reg];if(p)p.reg=e.value.trim()})}
 function openPdf(){const d=$('pdfDlg');$('pdfErr').textContent='';if(!$('pdfDate').value){const n=new Date();$('pdfDate').value=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')}
@@ -1109,7 +1126,7 @@ function deliverables(s,c,pick,team,date){const v=x=>x==null?'':fmt(x),blank=n=>
  const head=(n,title,sub)=>'<div class="hd"><span class="mod">Confección industrial · UD3</span><span class="cur">Curso 2026-27</span><span class="del">Proxecto · Entregable '+n+'</span><span class="who"><b>Equipo:</b> '+(esc(team)||'__________')+' · <b>Data:</b> '+(date||'________')+'</span></div><div class="band">'+title+(sub?'<small>'+sub+'</small>':'')+'</div>';
  const fases=i=>s.ops.map((o,j)=>usedAt(s,c,j,i)?j+1:0).filter(Boolean).join(', '),out=[];
  if(pick.includes('31'))out.push(head('3.1','LISTA DE FASES')+'<div class="meta"><span>'+adorno+'</span></div>'
-  +'<h3>Pezas</h3><p class="hint">Nome, cantidade e medidas de corte; indica a marxe incluída.</p>'+(D.pieces?txt('pieces',0):'<p>'+([...new Set(s.ops.map(o=>o.part).filter(Boolean))].map(esc).join(' · ')||'')+'</p>'+blank(2))
+  +'<h3>Pezas</h3><p class="hint">Nome, cantidade e medidas de corte; indica a marxe incluída.</p>'+(s.pieces?.length?'<table class="pieces"><thead><tr><th>Peza</th><th>Cantidade</th><th>Medidas de corte (marxe incluída)</th></tr></thead><tbody>'+s.pieces.map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+(p.qty??'')+'</td><td>'+esc(p.cut||'')+'</td></tr>').join('')+'</tbody></table>':D.pieces?txt('pieces',0):'<p>'+([...new Set(s.ops.map(o=>o.part).filter(Boolean))].map(esc).join(' · ')||'')+'</p>'+blank(2))
   +'<h3>Lista de fases</h3><p class="hint">Unha liña por operación, na orde en que se fai. Tempo por unidade en minutos.</p>'
   +'<table><thead><tr><th>Nº</th><th>Peza</th><th>Descrición da operación</th><th>Esquema</th><th>Punt.</th><th>Máq.</th><th>Observacións</th><th>Tempo min/ud.</th></tr></thead><tbody>'
   +s.ops.map((o,i)=>'<tr><td class="n">'+(i+1)+'</td><td>'+esc(o.part)+'</td><td>'+esc(o.name)+(o.type!=='Operación'?' <small>('+o.type.toLowerCase()+')</small>':'')+'</td><td style="width:60px"></td><td style="width:48px">'+esc(o.stitch||'')+'</td><td>'+esc(o.tool)+'</td><td style="width:26%;white-space:pre-wrap">'+(o.notes?esc(o.notes):'<span class="fillline"></span>')+'</td><td class="r">'+v(o.time)+'</td></tr>').join('')
@@ -1148,7 +1165,7 @@ function newCase(){keepAsk('un caso novo baleiro',()=>openCase(true))}
 function openExample(){keepAsk('a funda de exemplo',openExample0)}
 /* Aviso antes de substituír un caso con traballo: o navegador garda un só caso */
 let keepNext=null;
-function sig(x){return JSON.stringify({n:x.caseName,q:x.qty,m:x.minutes,c:x.count,o:x.ops.map(o=>[o.name,o.time,o.post,o.tool,o.plan||0,o.notes||'']),p:x.posts.map(p=>[p.machine,p.kind,p.loc,p.person,p.scissors]),t:x.tests.length})}
+function sig(x){return JSON.stringify({n:x.caseName,q:x.qty,m:x.minutes,c:x.count,o:x.ops.map(o=>[o.name,o.time,o.post,o.tool,o.plan||0,o.notes||'']),p:x.posts.map(p=>[p.machine,p.kind,p.loc,p.person,p.scissors]),k:(x.pieces||[]).map(p=>p.name),t:x.tests.length})}
 function hasWork(){if(!state.ops.length&&!state.tests.length)return false;try{return sig(state)!==sig(normalise(initial()))}catch{return true}}
 function keepAsk(what,fn){if(!hasWork())return fn();keepNext=fn;$('caseDlg').open&&$('caseDlg').close();$('keepText').textContent='Este navegador garda un só caso. Se abres '+what+', «'+state.caseName+'» substitúese. Se queres conservalo, descárgao antes (.json) e poderás cargalo despois en Inicio.';$('keepDlg').showModal()}
 function keepGo(go,dl){const fn=keepNext;keepNext=null;$('keepDlg').close();if(!go||!fn)return;if(dl)exportCase();fn()}
@@ -1162,8 +1179,13 @@ function resetCase(){const btn=$('resetBtn');if(!resetArmed){btn.textContent='Pr
 function edit(add){newOp=add;if(!add&&!state.ops[sel-1])return;const last=state.ops[state.ops.length-1];
  const o=add?{name:'',time:null,source:'Estimación',tool:'Man',type:'Operación',pred:[],part:''}:state.ops[sel-1];
  $('editTitle').textContent=add?'Nova operación':'Editar a operación '+sel;$('delBtn').hidden=add;
- $('editFields').innerHTML='<div class="fields"><label>Operación<input required id="oname" maxlength="40" aria-describedby="ohint" autofocus value="'+esc(o.name)+'"><small id="ohint" class="ohint"><span id="ocount" class="ocount">'+o.name.length+'/40</span> · Só a operación básica. As medidas (ex.: a 0,7 cm do canto) escríbense en Observacións ao xerar o PDF.</small></label><label>Tempo (min)<input type="text" inputmode="decimal" placeholder="Ex. 1,5" id="otime" value="'+(o.time==null?'':String(o.time).replace('.',','))+'"></label><label>Orixe<select id="osource">'+options(SOURCES,o.source)+'</select></label><label>Máquina / útil<select id="otool">'+options(TOOLS,o.tool)+'</select></label><label>Tipo ASME<select id="otype">'+options(TYPES,o.type)+'</select></label><label>Precedentes (opcional: só se ten que esperar por outra ou xunta pezas)<input id="opred" inputmode="numeric" value="'+o.pred.join(', ')+'"></label><label>Entrada de peza<input id="opart" value="'+esc(o.part)+'"></label></div>';
+ $('editFields').innerHTML='<div class="fields"><label>Operación<input required id="oname" maxlength="40" aria-describedby="ohint" autofocus value="'+esc(o.name)+'"><small id="ohint" class="ohint"><span id="ocount" class="ocount">'+o.name.length+'/40</span> · Só a operación básica. As medidas (ex.: a 0,7 cm do canto) escríbense en Observacións ao xerar o PDF.</small></label><label>Tempo (min)<input type="text" inputmode="decimal" placeholder="Ex. 1,5" id="otime" value="'+(o.time==null?'':String(o.time).replace('.',','))+'"></label><label>Orixe<select id="osource">'+options(SOURCES,o.source)+'</select></label><label>Máquina / útil<select id="otool">'+options(TOOLS,o.tool)+'</select></label><label>Tipo ASME<select id="otype">'+options(TYPES,o.type)+'</select></label><label>Precedentes (opcional: só se ten que esperar por outra ou xunta pezas)<input id="opred" inputmode="numeric" value="'+o.pred.join(', ')+'"></label><label>Entrada de peza<select id="opart" onchange="partPick(this)">'+partOptions(o.part,add?-1:sel-1)+'</select></label><div id="newPiece" class="fields" hidden><label>Nome da peza nova<input id="npName" maxlength="30"></label><label>Cantidade<input id="npQty" type="number" min="1" step="1" inputmode="numeric"></label></div></div>';
  $('err').textContent='';fitEditor();$('editor').showModal();$('oname').focus()}
+function partPick(el){$('newPiece').hidden=el.value!=='__new';if(el.value==='__new')$('npName').focus()}
+function partOptions(cur,idx){const s=state,ck=pieceKey(cur);let h='<option value="">— Ningunha: segue coa peza que xa vén —</option>'
+ for(const p of s.pieces){const u=pieceUse(s,p.name,idx),mine=pieceKey(p.name)===ck;h+='<option value="'+esc(p.name)+'" '+(mine?'selected':'')+(u>=0&&!mine?' disabled':'')+'>'+esc(p.name)+(p.qty?' ×'+p.qty:'')+(u>=0&&!mine?' · xa entrou na op. '+(u+1):'')+'</option>'}
+ if(cur&&!s.pieces.some(p=>pieceKey(p.name)===ck))h+='<option selected value="'+esc(cur)+'">'+esc(cur)+'</option>'
+ return h+'<option value="__new">+ Nova peza…</option>'}
 function fitEditor(){const view=window.visualViewport;$('editor').style.setProperty('--keyboardTop',(view?.offsetTop??0)+'px');$('editor').style.setProperty('--keyboardHeight',(view?.height??innerHeight)+'px')}
 window.visualViewport?.addEventListener('resize',fitEditor);window.visualViewport?.addEventListener('scroll',fitEditor);
 $('form').oninput=e=>{e.target.removeAttribute('aria-invalid');$('err').textContent='';if(e.target.id==='oname')$('ocount').textContent=e.target.value.length+'/40'};
@@ -1175,9 +1197,11 @@ $('form').onsubmit=e=>{e.preventDefault();const ops=state.ops,id=newOp?ops.lengt
  if(raw!==''&&(!/^(?:[0-9]+(?:[.,][0-9]+)?|[.,][0-9]+)$/.test(raw)||!Number.isFinite(minutes)))return fail('Introduce minutos positivos ou cero, por exemplo 1,5.','otime');
  if(pred.some(n=>!Number.isInteger(n)||n<1||n>Math.max(id,ops.length)))return fail('Precedente inexistente.');
  if(pred.some(n=>n>=id))return fail('A precedencia debe respectar a orde da lista: só operacións anteriores á '+id+'.');
- const data={name:$('oname').value.trim(),time:minutes,source:$('osource').value,type:$('otype').value,tool:$('otool').value,part:$('opart').value.trim(),pred,post:ops[id-1]?.post??ops[ops.length-1]?.post??1};
+ let part=$('opart').value,newPc=null;if(part==='__new'){const n=$('npName').value.trim(),q=$('npQty').value.trim();if(!n)return fail('Escribe o nome da peza nova.','npName');if(state.pieces.some(p=>pieceKey(p.name)===pieceKey(n)))return fail('«'+n+'» xa está na lista de pezas: escóllea no despregable.','npName');if(q!==''&&!(Number.isInteger(+q)&&+q>0))return fail('A cantidade ten que ser un número enteiro (1 ou máis).','npQty');newPc={name:n,qty:q===''?null:+q,cut:''};part=n}
+ if(part&&!newPc){const u=pieceUse(state,part,newOp?-1:id-1);if(u>=0)return fail('«'+part+'» xa entrou na op. '+(u+1)+'. Unha peza só entra unha vez: aquí escolle «Ningunha».','opart')}
+ const data={name:$('oname').value.trim(),time:minutes,source:$('osource').value,type:$('otype').value,tool:$('otool').value,part,pred,post:ops[id-1]?.post??ops[ops.length-1]?.post??1};
  const old=ops[id-1],emsg=newOp?'Nova op. '+id+' · '+data.name:old.time!==data.time?'Op. '+id+' · tempo '+(old.time==null?'—':fmt(old.time))+' → '+(data.time==null?'—':fmt(data.time))+' min':String(old.pred)!==String(data.pred)?'Op. '+id+' · precedencias '+(data.pred.join(', ')||'ningunha'):'Op. '+id+' · '+data.name+' editada';
- act(()=>{state.ops[id-1]={...(state.ops[id-1]||{stitch:'',notes:'',uid:Date.now().toString()}),...data};sel=id},emsg);$('editor').close();
+ act(()=>{if(newPc)state.pieces.push(newPc);state.ops[id-1]={...(state.ops[id-1]||{stitch:'',notes:'',uid:Date.now().toString()}),...data};sel=id},emsg);$('editor').close();
  const row=$('list').querySelector('[aria-pressed="true"]');if(row){row.focus({preventScroll:true});row.scrollIntoView({block:'nearest'})}
  if(!storageOK)status('Op. '+id+' · '+data.name+' engadida só nesta sesión. O navegador bloqueou o gardado local.','phaseStatus')};
 try{if(localStorage.getItem('adorna-tema')==='escuro')setTheme(true)}catch{}
