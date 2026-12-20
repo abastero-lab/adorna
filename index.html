@@ -612,13 +612,13 @@ function balUI(s,c){
  return `<div class="fields">${select('Fase','sel=+this.value;draw()',s.ops.map((a,i)=>option(i+1,sel,'F'+(i+1)+' · '+a.name)).join(''))}
  ${select('Reparto','modePlan(this.value)',[['U','Unidades'],['P','Porcentaxes'],['D','Dinámico']].map(([v,n])=>option(v,mode,n)).join(''))}
  <b>${N} unidades · ${esc(o.tool)} · ${fmt(o.time)} min de referencia</b></div>
- <p class="info">${mode==='D'?'A seguinte peza asígnase á combinación con dispoñibilidade prevista máis temperá. Os traslados e as colas poden atrasar o inicio.':mode==='P'?'Sumade 100 %. As pezas sobrantes van ás maiores fraccións.':'Sumade '+N+' unidades, incluída a reserva. As pezas intercálanse segundo a cota de cada fila.'} Se cambias o posto, a persoa vai con el: se queres que o faga quen está nese posto, cambia tamén «Quen o fai». «Dende» indica o primeiro minuto permitido. Deixade o tempo baleiro para usar a referencia.</p>
+ <p class="info">${mode==='D'?'A seguinte peza asígnase á combinación con dispoñibilidade prevista máis temperá. Os traslados e as colas poden atrasar o inicio.':mode==='P'?'Sumade 100 %. As pezas sobrantes van ás maiores fraccións.':'Sumade '+N+' unidades, incluída a reserva. As pezas intercálanse segundo a cota de cada fila.'} Se cambias o posto, «Quen o fai» pasa á persoa habitual dese posto; se a fai outra persoa, cámbiaa despois. «Dende» indica o primeiro minuto permitido. Deixade o tempo baleiro para usar a referencia.</p>
  ${rows.map((r,j)=>{
  const update=(k,expr='+this.value')=>`editPlan(p=>p.rows[${j}].${k}=${expr})`
  const input=(k,name,v,step)=>`<label>${name}<input type="number" step="${step}" min="0" ${k==='time'?`placeholder="${esc(o.time??'')}"`:'required'} value="${esc(v??'')}" onchange="if(this.reportValidity()){${update(k,k==='time'?"this.value":'+this.value')}}else draw()"></label>`
  const a=c.paths?.[sel-1]?.[j],events=c.people?.[r.person-1]?.events.filter(e=>!e.type&&e.f===sel&&e.a===r.post)
  return `<div class="balrow"><div class="fields">
- ${select('Onde se fai (posto)',update('post'),s.posts.map((p,i)=>compatible(o,p)||r.post===i+1?option(i+1,r.post,'P'+(i+1)+' · '+p.machine):'').join(''))}
+ ${select('Onde se fai (posto)',`editPlan(p=>{const r=p.rows[${j}];r.post=+this.value;const h=state.posts[r.post-1].person;if(h&&!p.rows.some((x,n)=>n!==${j}&&x.post===r.post&&x.person===h))r.person=h})`,s.posts.map((p,i)=>compatible(o,p)||r.post===i+1?option(i+1,r.post,'P'+(i+1)+' · '+p.machine):'').join(''))}
  ${select('Quen o fai',update('person'),option(0,r.person,'Sen asignar')+Array.from({length:Math.min(200,s.count||0)},(_,n)=>option(n+1,r.person,pn(n+1,s))).join(''))}
  ${mode==='D'?'':input('amount',mode==='U'?'Unidades':'Porcentaxe',o.plan?r.amount:N,mode==='U'?1:'any')}
  ${input('time','Min/ud',r.time,'any')}${input('start','Dende (min)',r.start, 'any')}
