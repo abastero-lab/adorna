@@ -237,7 +237,7 @@ details.more{margin:8px 0}details.more summary{cursor:pointer;font-weight:650;co
 .pbox .station{border-top:1px solid var(--soft);margin:0;padding:10px 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));align-items:end}.pbox .station select,.pbox .station input:not([type=checkbox]){width:100%;min-height:40px}.pbox .station input[type=checkbox]{width:22px;height:22px}.pbox .station .danger{justify-self:start}.pbox .station>b{display:none}
 .addpost{display:block;width:100%;padding:11px;border-radius:10px;font-weight:600;margin-top:6px}.sum4{align-self:center}
 body.dark .cst{background:#1E3B2A;color:#9BD3AE}
-.balbtn{margin-left:auto;font-weight:700;border:2px solid var(--act);color:var(--act);background:var(--act-bg);border-radius:8px;padding:6px 12px;min-height:36px}#balBtn[aria-expanded=true]{background:var(--act);color:var(--act-ink)}.balbtn:disabled{opacity:.5}.scroll{overflow-x:auto;max-width:100%}.rep th,.rep td{padding:6px 6px}@media(max-width:600px){.rep{font-size:13px}.rep th,.rep td{padding:5px 4px}}.rep tr.same td:first-child,.rep tr.same td:nth-child(2){color:var(--muted)}.rep .over,.over{color:var(--act)}.reph{font-size:15px;margin:12px 0 4px;color:var(--accent)}.exline{margin:0 0 10px;padding:6px 10px;background:var(--soft);border-radius:8px}
+.balbtn{margin-left:auto;font-weight:700;border:2px solid var(--act);color:var(--act);background:var(--act-bg);border-radius:8px;padding:6px 12px;min-height:36px}#balBtn[aria-expanded=true]{background:var(--act);color:var(--act-ink)}.balbtn:disabled{opacity:.5}.scroll{overflow-x:auto;max-width:100%}.rep th,.rep td{padding:6px 6px}@media(max-width:600px){.rep{font-size:13px}.rep th,.rep td{padding:5px 4px}}.rep tr.same td:first-child,.rep tr.same td:nth-child(2){color:var(--muted)}.rep .over,.over{color:var(--act)}.reph{font-size:15px;margin:12px 0 4px;color:var(--accent)}.effl{display:block;color:var(--muted);font:400 12px/1.3 Inter,system-ui,-apple-system,sans-serif}.exline{margin:0 0 10px;padding:6px 10px;background:var(--soft);border-radius:8px}
 fieldset.names{border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:6px 10px}fieldset.names legend{font-weight:650}fieldset.names small{font-weight:400;color:var(--muted)}
 .appfoot{max-width:2200px;margin:14px auto 18px;padding:0 14px;font-size:12.5px;color:var(--muted)}
 /* v5 axustes de espazo */
@@ -365,7 +365,7 @@ function initial(){
   ops:names.map((name,i)=>({name,time:times[i],tool:tools[i],type:i===9?'Combinada':'Operación',source:'Estimación',pred:i===3?[3]:i===4?[4]:[],part:i===0?'Tiras':i===3?'Triángulo A':i===4?'Triángulo B':'',post:base[i]})),
   posts:['Plana 1','Ferro','Plana 2','Mesa'].map((machine,i)=>({machine,kind:['Plana','Ferro','Plana','Mesa'][i],person:i+1,x:[22,74,74,22][i],y:[25,25,75,75][i],scissors:[2,3].includes(i)})),
   qty:20,minutes:120,count:4,speed:60,rate:null,rateMode:'anual',annual:ANNUAL_DEFAULT,hours:HOURS_DEFAULT,wait:0,measures:{},base:null,pieces:[{name:'Tiras',qty:2,cut:''},{name:'Triángulo A',qty:1,cut:''},{name:'Triángulo B',qty:1,cut:''}]};
- s.base=snapshot(s,'Reparto da teoría 3.3');
+ s.base=snapshot(s,'Reparto inicial');
  return s;
 }
 function emptyCase(){return {v:2,caseName:'Novo adorno',ops:[],posts:[{machine:'Plana 1',kind:'Plana',person:1,x:20,y:50,scissors:false}],qty:null,minutes:null,count:null,speed:60,rate:null,rateMode:'anual',annual:ANNUAL_DEFAULT,hours:HOURS_DEFAULT,wait:0,measures:{},base:null,pieces:[]}}
@@ -384,7 +384,7 @@ function normalise(r){
   if(!pair)continue;const [a,b]=pair.split('-').map(Number);if(a<1||b>posts.length||a===b)continue;const cur=measures[pair]??={};
   for(const f of ['m','min'])if(nn(v[f])!=null&&cur[f]==null)cur[f]=nn(v[f])}
  const s={v:2,caseName:String(r.caseName??'Funda triangular'),ops,posts,qty:nn(r.qty),minutes:nn(r.minutes),count:nn(r.count),speed:nn(r.speed),rate:nn(r.rate),rateMode:r.rateMode==='anual'?'anual':(r.rateMode==='hora'||r.rate!=null?'hora':'anual'),annual:r.annual===undefined?ANNUAL_DEFAULT:nn(r.annual),hours:r.hours===undefined?HOURS_DEFAULT:nn(r.hours),wait:nn(r.wait),measures,base:null,team:String(r.team??''),deliv:Object.fromEntries(DELIV.map(([k])=>[k,String(r.deliv?.[k]??'')]))};
- if(r.base&&Array.isArray(r.base.loads))s.base={label:String(r.base.label??'Reparto A'),loads:r.base.loads.map(nn),changes:nn(r.base.changes),backs:nn(r.base.backs),route:String(r.base.route??'')};
+ if(r.base&&Array.isArray(r.base.loads))s.base={label:(l=>l==='Reparto da teoría 3.3'?'Reparto inicial':l)(String(r.base.label??'Reparto inicial')),loads:r.base.loads.map(nn),changes:nn(r.base.changes),backs:nn(r.base.backs),route:String(r.base.route??'')};
  else if(r.v===1)s.base=initial().base; // a versión 1 comparaba sempre co reparto da teoría
  if(r.flow!=null&&!['Peza a peza','Por lotes','Mixto'].includes(r.flow))throw Error();if(r.tests!=null){if(!Array.isArray(r.tests))throw Error();for(const t of r.tests){if(!t?.model||typeof t.name!=='string')throw Error();normalise({...t.model,tests:[]})}}
  return upgrade(s,r);
@@ -436,7 +436,7 @@ function basic(s){
 
 
  const rate=rateOf(s),max=work==null?null:Math.max(...loads); const route=ops.length?['P'+ops[0].post,...legs.map(l=>'P'+l.b)].join(' → '):'';
- return {rate,loads,work,target,legs,persons,block,data,info,conflict,max,route,pieceDup};
+ return {rate,loads,eff:loads.slice(),work,target,legs,persons,block,data,info,conflict,max,route,pieceDup};
 }
 function snapshot(s,label){const c=calc(s);return {label,loads:c.loads,changes:c.legs.length,backs:c.backs,route:c.route}}
 const places=[{"x":25.5,"y":24.0,"n":"S01"},{"x":52.5,"y":24.0,"n":"S02"},{"x":79.5,"y":24.0,"n":"S03"},{"x":131.0,"y":27.0,"n":"APOIO"},{"x":32.5,"y":77.5,"n":"S4"},{"x":62.5,"y":77.5,"n":"S5"},{"x":32.5,"y":102.5,"n":"S6"},{"x":62.5,"y":102.5,"n":"S7"},{"x":32.5,"y":127.5,"n":"S8"},{"x":62.5,"y":127.5,"n":"S9"},{"x":32.5,"y":152.5,"n":"S10"},{"x":62.5,"y":152.5,"n":"S11"},{"x":21.5,"y":186.0,"n":"S12"},{"x":54.5,"y":186.0,"n":"S13"},{"x":128.5,"y":82.0,"n":"OW1"},{"x":128.5,"y":107.0,"n":"OW2"},{"x":128.5,"y":132.0,"n":"OW3"},{"x":128.5,"y":157.0,"n":"OW4"},{"x":128.5,"y":182.0,"n":"OW5"},{"x":170.5,"y":109.5,"n":"MESA"},{"x":209.5,"y":109.5,"n":"MESA"},{"x":190.0,"y":210.5,"n":"MESA"},{"x":190.0,"y":292.5,"n":"MESA"},{"x":190.0,"y":372.0,"n":"MESA"},{"x":190.0,"y":424.0,"n":"CARRO / APOIO"},{"x":73.0,"y":266.5,"n":"P5"},{"x":100.0,"y":266.5,"n":"P6"},{"x":127.0,"y":266.5,"n":"P7"},{"x":73.0,"y":294.5,"n":"P10"},{"x":100.0,"y":294.5,"n":"P11"},{"x":127.0,"y":294.5,"n":"P12"},{"x":73.0,"y":322.5,"n":"P13"},{"x":100.0,"y":322.5,"n":"P14"},{"x":127.0,"y":322.5,"n":"P15"},{"x":73.0,"y":350.5,"n":"P17"},{"x":100.0,"y":350.5,"n":"P18"},{"x":127.0,"y":350.5,"n":"P19"},{"x":73.0,"y":378.5,"n":"P22"},{"x":100.0,"y":378.5,"n":"P23"},{"x":127.0,"y":378.5,"n":"P24"},{"x":73.0,"y":406.5,"n":"S19"},{"x":100.0,"y":406.5,"n":"S20"},{"x":127.0,"y":406.5,"n":"S21"},{"x":-15.5,"y":245.5,"n":"P01"},{"x":14.5,"y":245.5,"n":"P02"},{"x":-15.5,"y":277.5,"n":"P03"},{"x":14.5,"y":277.5,"n":"P04"},{"x":-15.5,"y":309.5,"n":"P08"},{"x":14.5,"y":309.5,"n":"P09"},{"x":-15.5,"y":341.5,"n":"AUX"},{"x":14.5,"y":341.5,"n":"AUX"},{"x":-15.5,"y":373.5,"n":"P20"},{"x":14.5,"y":373.5,"n":"P21"},{"x":-15.5,"y":405.5,"n":"AUX"},{"x":14.5,"y":405.5,"n":"P29"},{"x":79.5,"y":228.0,"n":"AUX"},{"x":107.5,"y":228.0,"n":"AUX"},{"x":135.5,"y":228.0,"n":"S14"},{"x":-54.5,"y":299.0,"n":"S15"},{"x":-54.5,"y":333.0,"n":"S16"},{"x":-54.5,"y":367.0,"n":"S17"},{"x":-54.5,"y":401.0,"n":"S18"},{"x":-51.0,"y":206.5,"n":"PASADA"},{"x":-79.5,"y":103.5,"n":"AUX"},{"x":-52.5,"y":68.5,"n":"AUX"}];
@@ -503,7 +503,7 @@ function prepPlan(s,c,N,err){
  c.route=c.paths.map(rows=>[...new Set(rows.filter(r=>r.limit).map(r=>'P'+r.post))].join('/')).filter((p,i,a)=>!i||p!==a[i-1]).join(' → ')
 }
 function schedule(s,c,N,people,finish){
- const ops=s.ops,paths=c.paths,machines=s.posts.map(()=>0),ends=ops.map(()=>[]),pending=[],out=[],batches=ops.map(()=>new Map())
+ const ops=s.ops,paths=c.paths,shared=s.posts.map(p=>p.kind==='Mesa'),machines=s.posts.map(()=>0),ends=ops.map(()=>[]),pending=[],out=[],batches=ops.map(()=>new Map())
  let meters=0,trips=0,serial=0
  const projectedP=people.map(()=>0),projectedM=machines.slice()
  const walk=(a,b)=>a&&a!==b?distance(s,a,b)/s.speed:0
@@ -516,12 +516,12 @@ function schedule(s,c,N,people,finish){
  let best=null,score=Infinity
  for(const r of rows){
  if(r.used>=r.limit)continue
- const start=Math.max(ready,+r.start,projectedP[r.person-1],projectedM[r.post-1],people[r.person-1].end,machines[r.post-1])
+ const mB=shared[r.post-1]?0:Math.max(projectedM[r.post-1],machines[r.post-1]),start=Math.max(ready,+r.start,projectedP[r.person-1],mB,people[r.person-1].end)
  const rank=dynamic?start+walk(people[r.person-1].loc,r.post):(r.used+0.5)/r.limit
  if(!best||rank<score||rank===score&&r.used<best.used){best=r;score=rank}
  }
  const r=best;r.used++
- const approx=Math.max(ready,+r.start,projectedP[r.person-1],projectedM[r.post-1],people[r.person-1].end,machines[r.post-1])+r.d
+ const approx=Math.max(ready,+r.start,projectedP[r.person-1],shared[r.post-1]?0:Math.max(projectedM[r.post-1],machines[r.post-1]),people[r.person-1].end)+r.d
  projectedP[r.person-1]=projectedM[r.post-1]=approx
  const run=when=>queue({i,u,p:r.person,a:r.post,b:r.post,d:r.d,ready:Math.max(when,+r.start),row:r})
  if(!src||src.post===r.post){run(ready);continue}
@@ -540,7 +540,7 @@ function schedule(s,c,N,people,finish){
  let at=Infinity,best=-1
  for(let j=0;j<pending.length;j++){
  const job=pending[j],p=people[job.p-1]
- const t=Math.max(job.ready,p.end,job.leg?0:machines[job.a-1]-walk(p.loc,job.a))
+ const t=Math.max(job.ready,p.end,job.leg||shared[job.a-1]?0:machines[job.a-1]-walk(p.loc,job.a))
  if(best<0||t<at||t===at&&job.i>pending[best].i){best=j;at=t}
  }
  const job=pending.splice(best,1)[0],{i,p,a,b,u,leg,d,row}=job,person=people[p-1]
@@ -565,7 +565,7 @@ function schedule(s,c,N,people,finish){
  }
  c.departures=out.sort((a,b)=>a.t-b.t||a.u-b.u);out.forEach(o=>finish.push(o.t))
  c.loads=s.posts.map((_,j)=>paths.flat().reduce((v,r)=>v+(r.post===j+1?r.used*r.d/N:0),0))
- c.max=Math.max(...c.loads);c.work=c.loads.reduce((a,b)=>a+b,0);c.postsMin=c.target?c.work/c.target:null
+ c.eff=s.posts.map((p,j)=>{if(p.kind!=='Mesa')return c.loads[j];const m=new Map();paths.flat().forEach(r=>{if(r.post===j+1)m.set(r.person,(m.get(r.person)||0)+r.used*r.d/N)});return m.size?Math.max(...m.values()):c.loads[j]});c.max=Math.max(...c.eff);c.work=c.loads.reduce((a,b)=>a+b,0);c.postsMin=c.target?c.work/c.target:null
  c.persons.clear()
  people.forEach((p,i)=>c.persons.set(i+1,{posts:[...new Set(p.events.filter(e=>!e.type).map(e=>e.a))]}))
  return {meters,trips}
@@ -683,7 +683,7 @@ function calc(s){
  }
  c.backs=c.legs.filter(l=>l.back).length;c.conflict=!!c.block.length
  c.miss=c.missLot=c.missCost=['revisar avisos']
- if(c.conflict){c.persons.clear();if(ops.some(o=>o.plan)){c.max=c.work=c.postsMin=null;c.loads=posts.map(()=>null)}return c}
+ if(c.conflict){c.persons.clear();if(ops.some(o=>o.plan)){c.max=c.work=c.postsMin=null;c.loads=posts.map(()=>null);c.eff=c.loads.slice()}return c}
  const people=Array.from({length:s.count},()=>({end:0,loc:0,events:[],work:0,walk:0})),steps=[],finish=[]
  const {meters,trips}=schedule(s,c,N,people,finish)
 
@@ -882,7 +882,7 @@ function effectHTML(s,c){const p=prevSum;if(freshCase&&!s.ops.length)return '<di
  if(c.block.length)note+='<small>Hai avisos que bloquean o cálculo: revísaos abaixo.</small>'
  return '<div class="eff"><b class="h">Efecto: '+esc(lastMsg)+'</b>'+h+note+'</div>'}
 function cmpHTML(s){const o=(v,n)=>'<option value="'+v+'" '+(cmpMode===v?'selected':'')+'>'+esc(n)+'</option>'
- return '<div class="cmp"><label>Comparar con<select data-id="cmpSel" onchange="cmpMode=this.value;draw()">'+o('prev','Paso anterior')+(s.base?o('A','Reparto A ('+s.base.label+')'):'')+s.tests.map((t,i)=>o('t'+i,'Escenario: '+t.name)).join('')+'</select></label><button type="button" data-id="qsave" onclick="quickSave()">+ Gardar como escenario</button></div>'}
+ return '<div class="cmp"><label>Comparar con<select data-id="cmpSel" onchange="cmpMode=this.value;draw()">'+o('prev','Paso anterior')+(s.base?o('A',s.base.label==='Reparto inicial'?'Reparto inicial':'Reparto inicial ('+s.base.label+')'):'')+s.tests.map((t,i)=>o('t'+i,'Escenario: '+t.name)).join('')+'</select></label><button type="button" data-id="qsave" onclick="quickSave()">+ Gardar como escenario</button></div>'}
 function quickSave(){if(!state.ops.length)return;const n=state.tests.length+1,name='Escenario '+n+' · '+new Date().toLocaleTimeString('gl',{hour:'2-digit',minute:'2-digit'})
  if(act(()=>{if(!canFix())return false;state.fixedCount=state.posts.length;state.tests.push({name,group:'base',model:JSON.parse(JSON.stringify({...state,tests:[]}))})},'Gardouse «'+name+'» neste navegador. Os próximos cambios compáranse con el. Para levalo a outro dispositivo, usa «Descargar caso».'))
  {cmpMode='t'+(state.tests.length-1);draw()}}
@@ -986,6 +986,7 @@ function keepFocus(container,render){const a=document.activeElement,id=a&&contai
 const TABS=['start','config','metrics','resume','cases'];let tab='start';
 function jumpAlerts(){const p=$('pInsp');if(!p.classList.contains('mopen')&&getComputedStyle($('mToggle')).display!=='none')toggleInsp();const a=document.querySelector('#pInsp .alerts');a.scrollIntoView({block:'nearest',behavior:'smooth'});a.classList.add('flash');setTimeout(()=>a.classList.remove('flash'),1600)}
 function openPostBox(i){openBoxes.add('postos');openPost=i;const c=calc(state);lastC=c;keepFocus($('settings'),settings);draw4(state,c)}
+function openBox(k){openBoxes.add(k);openTab('config');const c=calc(state);lastC=c;keepFocus($('settings'),settings);draw4(state,c);setTimeout(()=>{const d=$('settings').querySelector('details[data-box='+k+']');d?.scrollIntoView({block:'start',behavior:'smooth'});d?.querySelector('input,select')?.focus({preventScroll:true})},60)}
 function openLegs(){openBoxes.add('traslados');openTab('config');const c=calc(state);lastC=c;keepFocus($('settings'),settings);draw4(state,c);setTimeout(()=>$('settings').querySelector('details[data-box=traslados]')?.scrollIntoView({block:'start',behavior:'smooth'}),60)}
 function goPersons(){const i=state.posts.findIndex(p=>!(p.person&&p.person<=(state.count||0)));openTab('config');openPostBox(i);setTimeout(()=>{const e=$('settings').querySelector('select.falta');if(e){e.scrollIntoView({block:'center'});e.focus()}},50)}
 function openTab(t){tab=t;TABS.forEach(k=>{$(k+'Tab').hidden=k!==t;$('t-'+k).setAttribute('aria-selected',k===t)});$(t+'Tab').scrollIntoView({block:'nearest',behavior:'smooth'})}
@@ -1091,11 +1092,11 @@ function draw(){const s=state,ops=s.ops,p=s.posts,c=calc(s);if(sel>ops.length)se
  $('route').innerHTML=routeHTML(s,c);
  // pistas
  const refL=ref?.loads||[],need2=Math.max(1,c.busy||0,c.target||0,...c.loads.filter(Number.isFinite),...refL.filter(Number.isFinite))*1.1;scaleMax=Math.max(scaleMax,need2);const scale=scaleMax,pct=v=>Math.min(100,(v||0)*100/scale);
- $('tracks').innerHTML=p.map((v,i)=>{const L=c.loads[i],neck=!!c.people&&c.max!=null&&L===c.max&&c.max>0,over=!!c.people&&c.target&&L!=null&&L>c.target,R=refL[i];let x=0;
+ $('tracks').innerHTML=p.map((v,i)=>{const L=c.loads[i],E=c.eff?.[i]??L,neck=!!c.people&&c.max!=null&&E===c.max&&c.max>0,over=!!c.people&&c.target&&E!=null&&E>c.target,R=refL[i];let x=0;
   const blocks=ops.map((o,j)=>({o,j})).filter(({o,j})=>usedAt(s,c,j,i)).map(({o,j})=>{const t=c.people?c.paths[j].filter(r=>r.post===i+1).reduce((a,r)=>a+r.used*r.d,0)/total(s):o.plan?null:o.time,w=t==null?3:pct(t),h='<button type="button" class="blk'+(j+1===sel?' on':'')+(o.time==null?' nt':'')+'" style="left:'+x+'%;width:calc('+w+'% - 2px)" title="Op. '+(j+1)+' · '+esc(o.name)+' · '+fmt(t)+' min" aria-label="Operación '+(j+1)+' '+esc(o.name)+'" onclick="sel='+(j+1)+';draw()">'+(j+1)+'</button>';x+=w;return h}).join('');
-  return '<span class="lab"><b>P'+(i+1)+'</b> · '+esc(v.machine.slice(0,14))+'<small>'+participants(s,c,i)+'</small></span><div class="track">'+blocks+(ref&&Number.isFinite(R)&&R>0?'<i class="ghost" style="width:'+pct(R)+'%" title="'+esc(ref.label)+': '+f1(R)+' min"></i>':'')+(c.target?'<span class="goal" style="left:'+pct(c.target)+'%">'+(i===0?'<span>ritmo '+f1(c.target)+'</span>':'')+'</span>':'')+'</div><span class="val" tabindex="0" data-tip="'+esc('Carga de P'+(i+1)+': minutos de traballo por unidade neste posto'+(ref&&Number.isFinite(R)?' (en «'+ref.label+'» → agora)':'')+'. Se pasa da liña do ritmo, este posto non chega a tempo e frea a liña.'+(neck?' É o posto máis cargado: colo de botella.':''))+'">'+(ref&&Number.isFinite(R)?f1(R)+' → ':'')+'<b>'+(L==null?'por medir':f1(L))+'</b> min'+(neck?'<span class="tag">colo de botella</span>':'')+(over?'<span class="tag">pasa do ritmo</span>':'')+'</span>'}).join('');
- $('keyA').hidden=true;$('ghostLab').textContent=ref?'Carga de referencia ('+ref.label+')':'Carga de referencia (aparece tras o primeiro cambio)';$('baseInfo').textContent=b?'Reparto A: '+b.label+'.':'Sen reparto A para comparar.';
- $('limit').textContent='Limitante por traballo: '+(c.max==null||!c.people?'sen calcular':c.loads.map((n,i)=>n===c.max?'P'+(i+1):'').filter(Boolean).join(', ')+' · '+f1(c.max)+' min/peza')+' | Obxectivo: '+f1(c.target)+' min/peza';
+  return '<span class="lab"><b>P'+(i+1)+'</b> · '+esc(v.machine.slice(0,14))+'<small>'+participants(s,c,i)+'</small></span><div class="track">'+blocks+(ref&&Number.isFinite(R)&&R>0?'<i class="ghost" style="width:'+pct(R)+'%" title="'+esc(ref.label)+': '+f1(R)+' min"></i>':'')+(c.target?'<span class="goal" style="left:'+pct(c.target)+'%">'+(i===0?'<span>ritmo '+f1(c.target)+'</span>':'')+'</span>':'')+'</div><span class="val" tabindex="0" data-tip="'+esc('Carga de P'+(i+1)+': minutos de traballo por unidade neste posto'+(ref&&Number.isFinite(R)?' (en «'+ref.label+'» → agora)':'')+'. Se pasa da liña do ritmo, este posto non chega a tempo e frea a liña.'+(neck?' É o posto máis cargado: colo de botella.':''))+'">'+(ref&&Number.isFinite(R)?f1(R)+' → ':'')+'<b>'+(L==null?'por medir':f1(L))+'</b> min'+(E!=null&&L!=null&&Math.abs(E-L)>1e-9?'<small class="effl">varias persoas á vez: '+f1(E)+' min a máis cargada</small>':'')+(neck?'<span class="tag">colo de botella</span>':'')+(over?'<span class="tag">pasa do ritmo</span>':'')+'</span>'}).join('');
+ $('keyA').hidden=true;$('ghostLab').textContent=ref?'Carga de referencia ('+ref.label+')':'Carga de referencia (aparece tras o primeiro cambio)';$('baseInfo').textContent=b?'Para comparar, a Mesa garda o reparto inicial do caso'+(b.label==='Reparto inicial'?'':' («'+b.label+'»)')+': como estaban os postos e as cargas ao empezar. Escóllese en «Comparar con».':'';
+ $('limit').textContent='Limitante por traballo: '+(c.max==null||!c.people?'sen calcular':(c.eff||c.loads).map((n,i)=>n===c.max?'P'+(i+1):'').filter(Boolean).join(', ')+' · '+f1(c.max)+' min/peza')+' | Obxectivo: '+f1(c.target)+' min/peza';
  $('perTracks').innerHTML=personTracks(s,c,scale);$('people').textContent='Cargas medias por unidade. A barra de cada persoa inclúe os desprazamentos; por iso pode ser maior ca a carga do posto. A orde minuto a minuto vese na Liña de tempo.'
  const st=ops.every(o=>o.source==='Cronometrado')&&ops.length?'cronometrado':ops.some(o=>o.source==='Cronometrado')?'estimado e cronometrado':'estimado',SC='Sen calcular';
  $('metrics').innerHTML=[
@@ -1108,7 +1109,7 @@ function draw(){const s=state,ops=s.ops,p=s.posts,c=calc(s);if(sel>ops.length)se
   ['Man de obra · lote',c.full==null?'—':value4(c.full)+' €','Equipo completo durante todo o lote'],
   ['Man de obra / peza · tempo pagado',c.costPaid==null?need(c.missCost):fmt(Math.round(c.costPaid*100)/100)+' €',c.costPaid==null?'':s.count+' persoas · custo do lote ÷ '+total(s)]
  ].map(([k,v,sub])=>'<div class="metric"><small>'+k+'</small><b>'+v+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>').join('');
- $('missing').textContent='Tarifa por persoa: '+value4(c.rate)+' €/h. A estimación inclúe o tempo de espera do equipo.';
+ $('missing').innerHTML='Tarifa por persoa: <b>'+value4(c.rate)+' €/h</b>. A estimación inclúe o tempo de espera do equipo. <button type="button" onclick="openBox(\'custo\')">Cambiar o custo en Configuración →</button>';
  const li=(arr,cls,pre)=>arr.map(t=>'<li class="'+cls+'"><b>'+pre+'</b> '+esc(t)+(/non te(ñe)?n persoa\.$/.test(t)?' <button type="button" onclick="goPersons()">Escoller en Configuración</button>':'')+'</li>').join('');
  const al=li(c.block,'lv-block','Bloquea:')+li(c.data,'lv-data','Aviso:')+li(c.info,'lv-info','Info:');
  $('alertJump').innerHTML=c.block.length?'<button type="button" class="alertjump" onclick="jumpAlerts()">'+LOCK+' '+c.block.length+(c.block.length>1?' avisos bloquean':' aviso bloquea')+' o cálculo · Ver avisos ↓</button>':'';
@@ -1137,8 +1138,8 @@ function resumeHTML(s,c){const r=v=>v==null?'____':fmt(v);
   +R.map((r,n)=>'<tr'+(n&&R[n-1].i===r.i?' class="same"':'')+'><td>P'+(r.i+1)+'</td><td>'+esc(s.posts[r.i].machine)+' · '+labels[s.posts[r.i].loc]+'</td><td>'+who(r.person)+'</td><td>'+(r.ops.join(', ')||'—')+'</td><td>'+fmt(r.load)+'</td></tr>').join('')+'</tbody></table></div>'
   +'<h3 class="reph">Carga por persoa</h3><div class="scroll"><table class="rep"><thead><tr><th>Persoa</th><th>Onde</th><th>Traballo</th><th>Despraz.</th><th>Total</th><th>Cabe no ritmo?</th></tr></thead><tbody>'
   +PP.map(e=>{const mv=moveOf(s,c,e.person),T=e.load==null||mv==null?null:e.load+mv;return '<tr><td>'+who(e.person)+'</td><td>'+e.posts.join(' + ')+'</td><td>'+fmt(e.load)+'</td><td>'+(mv==null?'—':fmt(Math.round(mv*100)/100))+'</td><td><b>'+(T==null?'—':fmt(Math.round(T*100)/100))+'</b></td><td>'+ok(T)+'</td></tr>'}).join('')+'</tbody></table></div><p class="hint">Desprazamentos: minutos por unidade que a persoa pasa levando pezas ou camiñando dun posto a outro (inclúe ir e volver se traballa en dous postos).</p>'
-  +'<p class="hint">Carga dos postos (máquinas): '+s.posts.map((p,i)=>'P'+(i+1)+' '+fmt(c.loads[i])).join(' · ')+(c.target?' · ritmo '+fmt(c.target):'')+'</p>'})()
- +'<p><b>Posto con máis carga:</b> '+(c.max==null?'—':c.loads.map((n,i)=>n===c.max?'P'+(i+1):'').filter(Boolean).join(', ')+' ('+fmt(c.max)+' min) · Pasa do ritmo? '+(c.target?(c.max>c.target?'Si':'Non'):'—'))+'</p>'
+  +'<p class="hint">Carga dos postos: '+s.posts.map((p,i)=>'P'+(i+1)+' '+fmt(c.loads[i])+(c.eff&&c.eff[i]!=null&&c.loads[i]!=null&&Math.abs(c.eff[i]-c.loads[i])>1e-9?' (mesa con varias persoas á vez: '+fmt(Math.round(c.eff[i]*100)/100)+' a máis cargada)':'')).join(' · ')+(c.target?' · ritmo '+fmt(c.target):'')+'</p>'})()
+ +'<p><b>Posto con máis carga:</b> '+(c.max==null?'—':(c.eff||c.loads).map((n,i)=>n===c.max?'P'+(i+1):'').filter(Boolean).join(', ')+' ('+fmt(c.max)+' min) · Pasa do ritmo? '+(c.target?(c.max>c.target?'Si':'Non'):'—'))+'</p>'
  +'<p><b>Percorrido:</b> '+esc(c.route)+' · Traslados (con entrada e saída): '+(s.ops.length?c.legs.length+2:0)+' · Retornos a postos visitados: '+c.backs+'</p>'}
 function printResume(){$('printArea').innerHTML='<h2>'+esc(state.caseName)+' · Reparto de fases e percorrido</h2>'+$('resume').innerHTML+'<svg viewBox="0 0 440 260" width="640">'+$('map').innerHTML+'</svg>'+$('diagram').innerHTML;
  document.body.classList.add('print-resume');window.print();setTimeout(()=>document.body.classList.remove('print-resume'),500)}
@@ -1149,7 +1150,7 @@ function pdfFill(){const s=state,d=s.deliv||{},pick=[...document.querySelectorAl
  if(pick.includes('31'))out.push('<fieldset><legend>E3.1 Lista de fases</legend>'+(s.pieces?.length?'<p class="hint">Pezas do modelo (cámbianse en ✎ Pedido). Aquí só as medidas de corte, coa marxe incluída.</p>'+s.pieces.map((p,i)=>'<label>'+esc(p.name)+(p.qty?' ×'+p.qty:'')+' · medidas de corte<input data-pc="'+i+'" maxlength="80" placeholder="Ex.: 30 × 22 cm, marxe 1 cm" value="'+esc(p.cut||'')+'"></label>').join(''):f(DELIV[0]))+'<p class="hint">Na lista de operacións vai só a operación básica. Aquí escribides os detalles: medidas, lados e coidados. Ex.: «a 0,7 cm do canto, só por dous lados». As caixas en rosa están baleiras.</p><div class="oprow"><b>Operación</b><b>Puntada</b><b>Esquema</b><b>Observacións</b></div>'
   +s.ops.map((o,i)=>'<div class="oprow"><span>'+(i+1)+' · '+esc(o.name)+'</span><input aria-label="Puntada op. '+(i+1)+'" data-op="'+i+'" data-k="stitch" value="'+esc(o.stitch||'')+'"><span class="esq">en branco · á man</span><textarea rows="2" class="obsbox" aria-label="Observacións op. '+(i+1)+'" placeholder="Ex.: a 0,7 cm do canto, só por dous lados" data-op="'+i+'" data-k="notes">'+esc(o.notes||'')+'</textarea></div>').join('')
   +DELIV.slice(1,4).map(f).join('')+'</fieldset>');
- if(pick.includes('33')){const c=calc(s),over=c.target&&c.max!=null&&c.max>c.target?c.loads.map((n,i)=>n>c.target?'P'+(i+1)+' ('+fmt(n)+' min)':'').filter(Boolean):[];
+ if(pick.includes('33')){const c=calc(s),over=c.target&&c.max!=null&&c.max>c.target?(c.eff||c.loads).map((n,i)=>n>c.target?'P'+(i+1)+' ('+fmt(n)+' min)':'').filter(Boolean):[];
   out.push('<fieldset><legend>E3.3 Reparto de postos</legend>'+(over.length?'<p class="notice">Ollo: '+over.join(', ')+' pasa'+(over.length>1?'n':'')+' do ritmo de '+fmt(c.target)+' min. Se queredes equilibrar antes de imprimir, pechade esta xanela e cambiade operacións de posto co selector «Posto» de Operación seleccionada; o PDF sae co reparto que haxa nese momento. <button type="button" onclick="$(\'pdfDlg\').close()">Volver á mesa para equilibrar</button></p>':'<p class="info">Todos os postos están dentro do ritmo.</p>')+f(DELIV[4])+'</fieldset>')}
  if(pick.includes('35'))out.push('<fieldset><legend>E3.5 Orde de fabricación</legend><div class="fields pdfmeta">'+DELIV.slice(5,10).map(f).join('')+'</div>'
   +s.posts.map((p,i)=>'<label>Regulación P'+(i+1)+' · '+esc(p.machine)+' (puntada, lonxitude, fío…)<input data-reg="'+i+'" value="'+esc(p.reg||'')+'"></label>').join('')+f(DELIV[10])+'</fieldset>');
@@ -1193,7 +1194,7 @@ function deliverables(s,c,pick,team,date){const v=x=>x==null?'':fmt(x),blank=n=>
   +repRows(s,c).map(r=>'<tr><td class="n">P'+(r.i+1)+'</td><td>'+esc(s.posts[r.i].machine)+' · '+labels[s.posts[r.i].loc]+'</td><td>'+(r.person?esc(pn(r.person,s)):'')+'</td><td>'+r.ops.join(', ')+'</td><td class="r">'+v(r.load)+'</td></tr>').join('')
   +'</tbody></table><table><thead><tr><th>Persoa</th><th>Onde</th><th>Carga (min)</th><th>Carga ≤ ritmo?</th></tr></thead><tbody>'
   +repPeople(repRows(s,c)).map(e=>{const L=e.load;return '<tr><td>'+(e.person?esc(pn(e.person,s)):'Sen asignar')+'</td><td>'+e.posts.join(' + ')+'</td><td class="r">'+v(L)+'</td><td>'+(L==null||!c.target?'':L<=c.target+1e-9?'☒ Si ☐ Non':'☐ Si ☒ Non')+'</td></tr>'}).join('')
-  +'</tbody></table><h3>3 · Colo de botella e mellora</h3><div class="box">Posto con máis carga: <b>'+(c.max==null?'________':c.loads.map((n,i)=>n===c.max?'P'+(i+1):'').filter(Boolean).join(', ')+' ('+fmt(c.max)+' min)')+'</b> · Pasa do ritmo? '+(c.target&&c.max!=null?(c.max>c.target?'☒ Si ☐ Non':'☐ Si ☒ Non'):'☐ Si ☐ Non')+'<br>Que cambiamos para equilibrar:'+txt('balance',3)+'</div>');
+  +'</tbody></table><h3>3 · Colo de botella e mellora</h3><div class="box">Posto con máis carga: <b>'+(c.max==null?'________':(c.eff||c.loads).map((n,i)=>n===c.max?'P'+(i+1):'').filter(Boolean).join(', ')+' ('+fmt(c.max)+' min)')+'</b> · Pasa do ritmo? '+(c.target&&c.max!=null?(c.max>c.target?'☒ Si ☐ Non':'☐ Si ☒ Non'):'☐ Si ☐ Non')+'<br>Que cambiamos para equilibrar:'+txt('balance',3)+'</div>');
   out.push(head('3.3','DIAGRAMA DE PERCORRIDO','por onde viaxa unha unidade')+'<div class="meta"><span>'+adorno+'</span></div>'
   +'<div class="fig"><svg viewBox="0 0 440 260" width="100%">'+mapSVG(s,c,0)+'</svg></div><div class="legend"><span>—▶ Percorrido entre postos fixos</span><span style="color:#C2185B">- - ▶ Retorno</span></div>'
   +'<div class="box"><b>Percorrido:</b> '+esc(c.route||'')+'<br>Traslados (con entrada e saída): <b>'+(s.ops.length?c.legs.length+2:0)+'</b> · Retornos a postos visitados: <b>'+c.backs+'</b>'+(c.travel!=null?' · Tempo de traslados por unidade: <b>'+fmt(c.travel)+' min</b>':'')+'</div>')}
