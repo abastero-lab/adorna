@@ -16,7 +16,7 @@ ADORNA é un simulador docente de FP Confección e Moda (Confección industrial,
 - **Un só ficheiro, sen dependencias**: nada de librarías, CDN, fontes externas nin paso de compilación. A app ten que funcionar sen conexión, aberta directamente ou dende Moodle.
 - **`main` é o que ve o alumnado**: GitHub Pages publica `main` en https://abastero-lab.github.io/adorna/. Traballa noutra rama e non subas a `main` sen permiso.
 - **Datos do alumnado**: o traballo gárdase só no `localStorage` do navegador e expórtase/impórtase como `.json`. Non cambies o formato gardado sen manter a compatibilidade cos casos xa descargados.
-- **Versión**: a versión actual (p. ex. `v5.3`) aparece en polo menos dous sitios de `index.html` (comentario do CSS e cabeceira visible). Ao cambiala, busca todas as aparicións e avisa se a miniguía queda desfasada.
+- **Versión**: a versión actual (p. ex. `v5.4`) vese na cabeceira de `index.html` (`ADORNA · v5.4`). Os comentarios do CSS tipo `/* v5.3 … */` marcan en que versión se engadiu ese bloque: non os cambies. Ao subir de versión, revisa a cabeceira e o README, e avisa se a miniguía queda desfasada.
 
 ## Antes de dar un cambio por bo
 1. O JavaScript ten que compilar. En Claude Code faino soa a comprobación de `.claude/hooks/`; noutros axentes, extrae o `<script>` e compróbao (por exemplo con `node --check`).
